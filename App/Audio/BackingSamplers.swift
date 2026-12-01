@@ -87,7 +87,9 @@ final class BackingSamplers: @unchecked Sendable {
         }
         timer = DispatchSource.makeTimerSource(queue: queue)
         timer.schedule(deadline: .now(), repeating: Self.tick, leeway: .milliseconds(1))
-        timer.setEventHandler { [weak self] in self?.handOver() }
+        // @Sendable, so it isn't main-actor isolated like this init: it runs on `queue`, and Swift 6 traps if a
+        // main-actor closure runs there.
+        timer.setEventHandler { @Sendable [weak self] in self?.handOver() }
         timer.resume()
     }
 

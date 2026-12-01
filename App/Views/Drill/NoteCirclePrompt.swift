@@ -14,12 +14,14 @@ struct CircleHeader<Resting: View>: View {
     let detail: String
     /// Now on the drill clock.
     let now: Duration
+    /// How a key is named in large type: "Am", or for Note circle, which finds the tonic, just "A".
+    var name: (Key) -> String = \.shortName
     @ViewBuilder let resting: Resting
 
     var body: some View {
         HStack(alignment: .lastTextBaseline, spacing: 16) {
             if let progress {
-                Text(progress.key.shortName).font(.system(size: 72, weight: .bold))
+                Text(name(progress.key)).font(.system(size: 72, weight: .bold))
                 VStack(alignment: .leading) {
                     Text(detail).font(.title2)
                     Text("\(progress.place + 1) of \(progress.count)").foregroundStyle(.secondary)
@@ -81,7 +83,7 @@ struct NoteCirclePrompt<Resting: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             CircleHeader(progress: display?.circle, detail: "every one, frets \(frets.lowerBound)–\(frets.upperBound)",
-                         now: now) { resting }
+                         now: now, name: \.tonic.description) { resting }
             RealProportionNeck(diagram: FretboardDiagram(drill: display, on: fretboard, fretWindow: frets))
                 .padding(16)
                 .sessionCard()
@@ -96,7 +98,7 @@ struct NoteCirclePrompt<Resting: View>: View {
                     if let result = circle.result {
                         CircleEnd(result: result, best: circle.best)
                     } else if let next = circle.next {
-                        Text("Next: \(next.shortName)").font(.title3).foregroundStyle(.secondary)
+                        Text("Next: \(next.tonic.description)").font(.title3).foregroundStyle(.secondary)
                     }
                 }
             }
