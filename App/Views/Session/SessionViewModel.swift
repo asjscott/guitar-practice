@@ -169,7 +169,7 @@ final class SessionViewModel: MetronomePanelOwner {
     /// The day's session: the routine's eight steps, from the theme, against the circles' bests.
     func routine(on date: Date = .now) -> SessionRoutine {
         let setup = drillSetup(seed: 0)
-        let unlocked = log.map { SessionPlanner.unlocksHearFindIt(noteCircles: $0.circles(of: .noteCircle)) } ?? false
+        let unlocked = log.map { SessionPlanner.unlocksHearFindIt(fretNameIt: $0.speedLevels().level(of: .fretNameIt)) } ?? false
         var bests: [DrillKind: CircleResult] = [:]
         for kind in DrillKind.all where kind.goesRoundTheCircle {
             bests[kind] = log?.circleBest(of: kind, on: setup.fretboard)
@@ -307,6 +307,7 @@ final class SessionViewModel: MetronomePanelOwner {
         stringSets = Set(drillSetup.fretboard.stringSets)
         // Before the session's record, which is the run it is played in: nothing of it is logged yet.
         drillSetup.fadeLevels = log?.fadeLevels(in: passPositions, on: stringSets) ?? FadeLevels()
+        drillSetup.speedLevels = log?.speedLevels() ?? SpeedLevels()
         fretboard = drillSetup.fretboard
         frets = drillSetup.options.frets
         player = SessionPlayer(blocks: blocks, setup: drillSetup, hasSound: hasSound)

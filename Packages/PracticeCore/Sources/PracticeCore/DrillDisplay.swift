@@ -115,6 +115,9 @@ public struct DrillDisplay: Hashable, Sendable {
     /// Waiting for a typed name: what is typed so far replaces the headline.
     public var acceptsTypedName = false
 
+    /// A note drill's speed level and time limit: "Level 2 · 2.5 s a note".
+    public var speedText: String?
+
     init(headline: String, subline: String, feedback: String, result: Result, markers: [Marker]) {
         self.headline = headline
         self.subline = subline

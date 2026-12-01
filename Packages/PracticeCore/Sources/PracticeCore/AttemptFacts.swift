@@ -27,6 +27,7 @@ public enum AttemptFacts: Hashable, Sendable {
     case pass(PassFacts)
     case triad(TriadFacts)
     case chord(ChordFacts)
+    case speed(SpeedFacts)
 }
 
 /// The pass a note was in, and how it was played.

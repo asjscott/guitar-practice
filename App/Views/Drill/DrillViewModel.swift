@@ -261,6 +261,7 @@ final class DrillViewModel: MetronomePanelOwner {
         var setup = setup
         setup.seed = seed
         setup.fadeLevels = fadeLevels
+        if kind.hasSpeedLevels, let log { setup.speedLevels = log.speedLevels() }
         setup.circleBest = circleBest
         return kind.makeDrill(setup)
     }

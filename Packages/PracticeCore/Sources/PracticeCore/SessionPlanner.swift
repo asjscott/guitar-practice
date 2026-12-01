@@ -130,11 +130,8 @@ public enum SessionPlanner {
         return day.isMultiple(of: 2) ? .notePlayIt : .fretNameIt
     }
 
-    /// Whether Hear → find it joins step 2: the last 3 complete Note circles (oldest first) had no wrong notes.
-    public static func unlocksHearFindIt(noteCircles: [CircleResult]) -> Bool {
-        let last = noteCircles.filter(\.isComplete).suffix(3)
-        return last.count == 3 && last.allSatisfy { $0.wrongNotes == 0 }
-    }
+    /// Whether Hear → find it joins step 2: Fret → name it has reached the last speed level.
+    public static func unlocksHearFindIt(fretNameIt level: FadeLevel) -> Bool { level == .last }
 
     /// How long a session takes: the median of past ones (Free time left out), once there are three.
     public static func estimate(from past: [Duration]) -> Duration? {

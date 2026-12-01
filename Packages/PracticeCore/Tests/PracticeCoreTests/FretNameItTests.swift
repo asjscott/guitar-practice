@@ -24,7 +24,7 @@ struct FretNameItTests {
         drill.handle(.typed(.aSharp, at: s(1.25)))
         #expect(drill.phase == .correct(fret6))
         #expect(drill.attempts == [Attempt(prompt: NotePrompt(name: .aSharp, string: 0, target: fret6), outcome: .answered,
-                                           responseTime: s(1.25), location: fret6)])
+                                           responseTime: s(1.25), location: fret6, facts: .speed(SpeedFacts(level: .first)))])
         #expect(drill.attempts[0].firstRight)
     }
 

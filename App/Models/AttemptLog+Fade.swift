@@ -43,7 +43,7 @@ extension AttemptLog {
 extension LoggedAttempt {
     /// The run its fade levels move in: its run id, or for one logged in a session before run ids (V4), the session's
     /// id, which is what a session's attempts log as their run since.
-    fileprivate var fadeRun: UUID? { runID ?? session?.id }
+    var fadeRun: UUID? { runID ?? session?.id }
 }
 
 extension FadeLevels.Note {
@@ -80,5 +80,22 @@ extension FadeLevels.VoicingNote {
         self.init(shape: shape, level: attempt.fadeLevel.map(FadeLevel.init),
                   stage: attempt.fadeStageRaw.flatMap(FadeStage.init), hinted: attempt.hinted ?? false, groupPlace: place,
                   outcome: outcome, firstRight: attempt.firstRight)
+    }
+}
+
+extension AttemptLog {
+    /// The note drills' speed levels, worked out from every note logged with a level, a level a run at most. The run
+    /// `current` is left going: its notes are still played at the levels from before it.
+    func speedLevels(current: UUID? = nil) -> SpeedLevels {
+        let ids = DrillKind.speedDrills.map(\.id)
+        let withLevels = #Predicate<LoggedAttempt> { attempt in ids.contains(attempt.drill) && attempt.fadeLevel != nil }
+        let notes = FetchDescriptor<LoggedAttempt>(predicate: withLevels, sortBy: [SortDescriptor(\.date)])
+        let attempts = (try? context.fetch(notes)) ?? []
+        return SpeedLevels(runs: attempts.compactMap { attempt in
+            guard let kind = DrillKind.speedDrills.first(where: { $0.id == attempt.drill }), let level = attempt.fadeLevel
+            else { return nil }
+            let isClean = attempt.outcome == .answered && attempt.firstRight
+            return (attempt.fadeRun, SpeedLevels.Note(kind: kind, level: FadeLevel(level), isClean: isClean))
+        }, current: current)
     }
 }

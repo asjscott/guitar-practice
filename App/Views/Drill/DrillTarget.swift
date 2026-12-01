@@ -69,7 +69,10 @@ struct DrillTarget: View {
                         .minimumScaleFactor(0.5)
                     Text(display.subline).font(.title2).foregroundStyle(.secondary)
                 }
-                DrillCountdownRing(countdown: countdown).frame(width: 64, height: 64)
+                VStack(spacing: 6) {
+                    DrillCountdownRing(countdown: countdown).frame(width: 64, height: 64)
+                    if let speed = display.speedText { Text(speed).font(.callout).foregroundStyle(.secondary) }
+                }
             }
             Label(display.feedback, systemImage: display.symbol)
                 .foregroundStyle(display.result.color)

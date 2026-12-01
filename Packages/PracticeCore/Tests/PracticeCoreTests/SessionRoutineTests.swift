@@ -78,20 +78,6 @@ struct SessionRoutineTests {
         #expect(routine(day: 739_005, hasSound: false, unlocked: true).blocks[1].kind == .fretNameIt)
     }
 
-    @Test func hearFindItUnlocksAfterThreeCompleteNoteCirclesWithNoWrongNotes() {
-        func circle(wrong: Int, complete: Bool = true) -> CircleResult {
-            CircleResult(time: s(300), wrongNotes: wrong, skips: 0, isComplete: complete)
-        }
-        let clean = circle(wrong: 0)
-        #expect(SessionPlanner.unlocksHearFindIt(noteCircles: [clean, clean, clean]))
-        #expect(!SessionPlanner.unlocksHearFindIt(noteCircles: [clean, clean]))
-        #expect(!SessionPlanner.unlocksHearFindIt(noteCircles: [clean, clean, circle(wrong: 1)]))
-        #expect(SessionPlanner.unlocksHearFindIt(noteCircles: [circle(wrong: 2), clean, clean, clean]))
-        // Unfinished circles don't count, either way.
-        #expect(SessionPlanner.unlocksHearFindIt(noteCircles: [clean, clean, circle(wrong: 3, complete: false), clean]))
-        #expect(!SessionPlanner.unlocksHearFindIt(noteCircles: [clean, clean, circle(wrong: 0, complete: false)]))
-    }
-
     @Test func withoutSoundStepsSixToEightAreLeftOut() {
         let routine = routine(hasSound: false)
         #expect(routine.blocks.map(\.kind) == steps)

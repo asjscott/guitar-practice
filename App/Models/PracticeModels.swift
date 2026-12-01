@@ -109,6 +109,7 @@ extension LoggedAttempt {
         case .pass(let facts): setFacts(facts)
         case .triad(let facts): setFacts(facts)
         case .chord(let facts): setFacts(facts)
+        case .speed(let facts): fadeLevel = facts.level.number
         case nil: break
         }
     }

@@ -43,6 +43,7 @@ enum LogCheck {
                     try checkScaleCircle()
                     try checkResume()
                     try checkFadeRuns()
+                    try checkSpeedLevels()
                     try write(log)
                 }
                 if let problem = log.problem { throw LogCheckError.notSaved(problem) }
@@ -483,6 +484,37 @@ enum LogCheck {
                     "two passes in a session")
         try require(old.fadeLevels(in: positions, on: []).level(of: subject) == FadeLevel(1),
                     "a session without run ids is one run")
+    }
+
+    /// Fret → name it logs each note's speed level, and a clean run moves it up one: two runs take it to level 2. In
+    /// memory.
+    private static func checkSpeedLevels() throws {
+        func require(_ condition: Bool, _ what: String) throws {
+            if !condition { throw LogCheckError.freePractice("speed levels: " + what) }
+        }
+        let log = AttemptLog.inMemory()
+        func run() {
+            var options = DrillOptions()
+            options.strings = [0]
+            var setup = DrillSetup(fretboard: Fretboard(tuning: .standard), options: options, seed: 1)
+            setup.speedLevels = log.speedLevels()
+            var drill = DrillKind.fretNameIt.makeDrill(setup)
+            let run = log.run()
+            drill.handle(.start(at: .zero))
+            for _ in 0..<3 {
+                guard let name = drill.prompt?.name as NoteName?, let start = drill.promptStart else { break }
+                drill.handle(.typed(name, at: start + .milliseconds(500)))
+                run.update(from: drill)
+                drill.handle(.tick(at: start + .seconds(2)))
+            }
+        }
+        run()
+        let first = try log.context.fetch(FetchDescriptor<LoggedAttempt>())
+        try require(first.count == 3 && first.allSatisfy { $0.fadeLevel == 0 }, "logged at level 0")
+        try require(log.speedLevels().level(of: .fretNameIt) == FadeLevel(1), "one level a run")
+        try require(log.speedLevels().level(of: .notePlayIt) == .first, "each drill its own")
+        run()
+        try require(log.speedLevels().level(of: .fretNameIt) == FadeLevel(2), "the next run")
     }
 
     /// A day's theme through rerolls, a discarded session, a relaunch, a session past midnight, another position

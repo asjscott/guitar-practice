@@ -8,6 +8,9 @@ public protocol DrillRules: Sendable {
     /// With no right answer this long after the timer starts, the attempt times out. Default 10 s.
     static var timeout: Duration { get }
 
+    /// This run's time limit. Default: `timeout`; a note drill's, its speed level's.
+    var timeLimit: Duration { get }
+
     init(setup: DrillSetup)
 
     var setup: DrillSetup { get }
@@ -135,10 +138,15 @@ public enum DrillResumeRule: Hashable, Sendable {
 
 extension DrillRules {
     public static var timeout: Duration { .seconds(10) }
+    public var timeLimit: Duration {
+        Self.kind.hasSpeedLevels ? Self.kind.timeLimit(at: setup.speedLevels.level(of: Self.kind)) : Self.timeout
+    }
     public mutating func begin() {}
     public mutating func dealtWith(_ attempt: Attempt) {}
     public func group(for prompt: NotePrompt) -> AttemptGroup? { nil }
-    public func facts(for prompt: NotePrompt) -> AttemptFacts? { nil }
+    public func facts(for prompt: NotePrompt) -> AttemptFacts? {
+        Self.kind.hasSpeedLevels ? .speed(SpeedFacts(level: setup.speedLevels.level(of: Self.kind))) : nil
+    }
     public var nothingToPromptReason: String? { setup.nothingToPromptReason }
     public func sounds(for prompt: NotePrompt) -> [DrillTone] { [] }
     public func timerDelay(for prompt: NotePrompt) -> Duration { .zero }

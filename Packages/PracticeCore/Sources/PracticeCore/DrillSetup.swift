@@ -116,6 +116,9 @@ public struct DrillSetup: Hashable, Sendable {
     /// Scales and triads only: the fade levels reached before the run.
     public var fadeLevels = FadeLevels()
 
+    /// Note drills only (`DrillKind.speedDrills`): the speed levels reached before the run.
+    public var speedLevels = SpeedLevels()
+
     /// Circle drills only: the best circle so far of this drill, in this tuning and capo (`CircleResult.best(of:)`);
     /// nil before there is one.
     public var circleBest: CircleResult?

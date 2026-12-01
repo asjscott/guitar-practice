@@ -54,7 +54,7 @@ public struct PromptDrill<Rules: DrillRules>: Drill {
 
     public var kind: DrillKind { Rules.kind }
     public var setup: DrillSetup { rules.setup }
-    public var timeLimit: Duration { Rules.timeout }
+    public var timeLimit: Duration { rules.timeLimit }
     public var nothingToPromptReason: String? { rules.nothingToPromptReason }
 
     public var prompt: NotePrompt? { phase == .paused ? nil : current }
@@ -97,10 +97,12 @@ public struct PromptDrill<Rules: DrillRules>: Drill {
 
     public var display: DrillDisplay? {
         guard isRunning, let prompt else { return nil }
-        return rules.display(of: DrillMoment(prompt: prompt, phase: phase, isHeld: heldUntil != nil,
-                                             wrongAnswers: wrongSoFar, attempts: attempts,
-                                             correctLocations: correctLocations, now: now,
-                                             promptStart: timerStart))
+        var display = rules.display(of: DrillMoment(prompt: prompt, phase: phase, isHeld: heldUntil != nil,
+                                                    wrongAnswers: wrongSoFar, attempts: attempts,
+                                                    correctLocations: correctLocations, now: now,
+                                                    promptStart: timerStart))
+        if kind.hasSpeedLevels { display.speedText = setup.speedLevels.level(of: kind).speedText(for: kind) }
+        return display
     }
 
     public mutating func takeSounds() -> [DrillSoundRequest] {
