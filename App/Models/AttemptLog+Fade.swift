@@ -23,7 +23,7 @@ extension AttemptLog {
         let attempts = (try? context.fetch(notes)) ?? []
         return attempts.compactMap { attempt in
             guard let group = attempt.groupID, let note = FadeLevels.Note(attempt) else { return nil }
-            return (attempt.runID, group, note)
+            return (attempt.fadeRun, group, note)
         }
     }
 
@@ -35,9 +35,15 @@ extension AttemptLog {
         let attempts = (try? context.fetch(notes)) ?? []
         return attempts.compactMap { attempt in
             guard let group = attempt.groupID, let note = FadeLevels.VoicingNote(attempt) else { return nil }
-            return (attempt.runID, group, note)
+            return (attempt.fadeRun, group, note)
         }
     }
+}
+
+extension LoggedAttempt {
+    /// The run its fade levels move in: its run id, or for one logged in a session before run ids (V4), the session's
+    /// id, which is what a session's attempts log as their run since.
+    fileprivate var fadeRun: UUID? { runID ?? session?.id }
 }
 
 extension FadeLevels.Note {

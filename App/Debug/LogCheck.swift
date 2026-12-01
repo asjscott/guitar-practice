@@ -433,7 +433,8 @@ enum LogCheck {
     }
 
     /// A run's attempts share a run id, and its fade levels move one level at most: two clean passes in one run of
-    /// Up and down take it to level 1, and the next run's to 2, while that run, still going, is played at 1. In memory.
+    /// Up and down take it to level 1, and the next run's to 2, while that run, still going, is played at 1. A session's
+    /// attempts logged before run ids (V4) are one run too. In memory.
     private static func checkFadeRuns() throws {
         func require(_ condition: Bool, _ what: String) throws {
             if !condition { throw LogCheckError.freePractice("fade runs: " + what) }
@@ -443,11 +444,11 @@ enum LogCheck {
         let positions = setup.passPositions.map(\.id)
         guard let position = setup.passPositions.first else { throw LogCheckError.freePractice("fade runs: no position") }
         let subject = FadeLevels.Subject(tuning: .standard, scaleKind: position.scale.kind, position: position.id)
-        func run(passes: Int) -> RunLog {
+        func run(passes: Int, in log: AttemptLog, session: PracticeSession? = nil) -> RunLog {
             var runSetup = setup
             runSetup.fadeLevels = log.fadeLevels(in: positions, on: [])
             var drill = DrillKind.upAndDown.makeDrill(runSetup)
-            let run = log.run()
+            let run = log.run(session: session, blockIndex: session == nil ? nil : 0)
             drill.handle(.start(at: .zero))
             for _ in 0..<passes {
                 for _ in 0..<(drill.display?.pass?.notes.count ?? 0) {
@@ -459,16 +460,29 @@ enum LogCheck {
             }
             return run
         }
-        let first = run(passes: 2)
+        let first = run(passes: 2, in: log)
         let attempts = try log.context.fetch(FetchDescriptor<LoggedAttempt>())
         try require(Set(attempts.compactMap(\.groupID)).count == 2, "two passes")
         try require(attempts.allSatisfy { $0.runID == first.runID }, "one run id")
         try require(log.fadeLevels(in: positions, on: []).level(of: subject) == FadeLevel(1), "one level a run")
-        let second = run(passes: 1)
+        let second = run(passes: 1, in: log)
         try require(log.fadeLevels(in: positions, on: []).level(of: subject) == FadeLevel(2), "the next run")
         let going = log.fadeLevels(in: positions, on: [], current: second.runID)
         try require(going.level(of: subject) == FadeLevel(1) && going.levelAfterRun(of: subject) == FadeLevel(2),
                     "the run still going")
+
+        // As logged on Nov 27, 2026 by a build that moved levels within a session: a pass at level 0, then one at 1.
+        let old = AttemptLog.inMemory(), session = newSession()
+        _ = run(passes: 1, in: old, session: session)
+        for attempt in try old.context.fetch(FetchDescriptor<LoggedAttempt>()) { attempt.runID = nil }
+        _ = run(passes: 1, in: old, session: session)
+        let oldAttempts = try old.context.fetch(FetchDescriptor<LoggedAttempt>())
+        for attempt in oldAttempts { attempt.runID = nil }
+        old.save()
+        try require(Set(oldAttempts.compactMap(\.groupID)).count == 2 && oldAttempts.allSatisfy { $0.session != nil },
+                    "two passes in a session")
+        try require(old.fadeLevels(in: positions, on: []).level(of: subject) == FadeLevel(1),
+                    "a session without run ids is one run")
     }
 
     /// A day's theme through rerolls, a discarded session, a relaunch, a session past midnight, another position
