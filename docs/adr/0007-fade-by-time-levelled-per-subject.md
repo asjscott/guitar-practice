@@ -16,3 +16,9 @@ Phase 3 faded a position or a triad's voicing in three steps (Shown, Faded, Hidd
 ## Update, 2026-11-27: a level a session at most
 
 A level moved by every prompt climbed a subject several levels in one session, before the player had shown they knew it on another day. Now each subject moves at most one level a session (in free practice, a run): up if every prompt of it played at the level reached was clean, down if any wasn't. Its prompts are played all session at the level reached before it. This holds for every fade subject, scales and triads alike. To work this out from the log, attempts record their run (a session's id, or a free-practice run's), so the schema gains a run id (V5). Attempts logged before it count a pass or voicing each as a run of its own, as they did.
+
+## Update, 2026-12-01: old attempts in a session, and speed levels
+
+Attempts logged in a session before run ids now count as one run, their session's: a build from before the update above had climbed a triad shape several levels in one session, and reading each voicing as a run of its own kept those levels. Free-practice attempts from then still count a pass or voicing each as a run of its own.
+
+The note drills (Note → play it, Fret → name it, Hear → find it) get the same ladder as **speed levels**: one per drill, moving at most one level a session or run, up if every note was right first time within the time limit, down if any wasn't. A level sets the time limit rather than a fade: level 0 keeps the drill's own (10 s; Hear → find it 15 s), and levels 1–6 give 3, 2.5, 2, 1.6, 1.3 and 1 s, half as long again in Hear → find it. Each note records its level in the attempt's level field, so the schema doesn't change. Hear → find it joins the routine's step 2 once Fret → name it reaches level 6. Progression drills keep sharing the triad shapes' fade levels.
