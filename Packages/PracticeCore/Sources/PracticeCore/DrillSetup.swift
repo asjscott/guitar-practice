@@ -110,6 +110,9 @@ public struct DrillSetup: Hashable, Sendable {
     /// The session's: scale drills take turns through the scales of its mode, in its position. Nil in free practice.
     public var theme: Theme?
 
+    /// With a theme, the scales passes take turns through, in order; nil takes each of its mode's.
+    public var passScaleKinds: [Scale.Kind]?
+
     /// Scales and triads only: the fade levels reached before the run.
     public var fadeLevels = FadeLevels()
 

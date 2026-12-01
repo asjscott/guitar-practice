@@ -75,7 +75,7 @@ public enum SessionPlanner {
     /// The eight blocks, from a setup that follows the day's theme (`DrillSetup.follow`):
     ///
     /// 1. Note circle; 2. a note drill by day (`noteDrill(day:hasSound:hearFindItUnlocked:)`), 2 minutes; 3. Scale circle;
-    /// 4. Up and down in the theme's scale and position alone, ending after the pass that crosses 1 minute; 5. Triad circle on the theme's string set, or
+    /// 4. Up and down in the theme's position, a pass each with its scale and that scale's pentatonic in turn, ending after the pass that crosses 1 minute; 5. Triad circle on the theme's string set, or
     /// where that can't go round, on another; 6. Chords in position; 7. Stay in position, until every voicing of every
     /// chord in the position has come up and at least 4 times through; 8. Free time.
     ///
@@ -99,7 +99,7 @@ public enum SessionPlanner {
             (noteDrill(day: day, hasSound: hasSound, hearFindItUnlocked: hearFindItUnlocked), .planned(noteDrillLength),
              setup),
             (.scaleCircle, .whenDone, setup),
-            (.upAndDown, .afterPassCrossing(shortFocusLength), themesScaleOnly(setup)),
+            (.upAndDown, .afterPassCrossing(shortFocusLength), themesScaleAndPentatonic(setup)),
             (.triadCircle, .whenDone, triadCircleSetup(setup)),
             (.chordsInPosition, .whenDone, setup),
             (.stayInPosition, .afterTimesThrough(timesThrough(of: setup)), setup),
@@ -144,17 +144,12 @@ public enum SessionPlanner {
         return sorted.count.isMultiple(of: 2) ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
     }
 
-    /// Up and down through the theme's own scale, not each of its mode's in turn.
-    private static func themesScaleOnly(_ setup: DrillSetup) -> DrillSetup {
+    /// Up and down taking turns, a pass each, with the theme's own scale and its pentatonic; not the blues scale.
+    private static func themesScaleAndPentatonic(_ setup: DrillSetup) -> DrillSetup {
         guard let theme = setup.theme else { return setup }
-        var only = setup
-        only.theme = nil
-        only.key = theme.key
-        only.options.key = theme.key
-        only.options.scaleKind = theme.key.scale.kind
-        only.options.positionSystem = theme.position.system
-        only.options.position = theme.position
-        return only
+        var both = setup
+        both.passScaleKinds = [theme.key.scale.kind, theme.key.mode.pentatonic]
+        return both
     }
 
     /// The theme's string set, or where not every key's triad has two voicings on it, every set: the drill climbs the

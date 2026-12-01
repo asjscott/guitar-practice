@@ -94,7 +94,7 @@ extension DrillSetup {
     public var passPositions: [Position] {
         guard let theme else { return [position].compactMap { $0 } }
         guard let position = theme.position(on: fretboard) else { return [] }
-        return theme.key.mode.practisedScales.compactMap {
+        return (passScaleKinds ?? theme.key.mode.practisedScales).compactMap {
             fretboard.position(of: Scale($0, in: theme.key), nearest: position)
         }
     }
@@ -110,6 +110,14 @@ extension DrillSetup {
 }
 
 extension Key.Mode {
+    /// The mode's pentatonic scale.
+    public var pentatonic: Scale.Kind {
+        switch self {
+        case .major: .majorPentatonic
+        case .minor: .minorPentatonic
+        }
+    }
+
     /// The scales a session goes through, in order.
     fileprivate var practisedScales: [Scale.Kind] {
         switch self {

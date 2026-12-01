@@ -217,12 +217,26 @@ struct SessionRoutineTests {
         #expect(player.summary.blocks.map(\.kind) == [.noteCircle, .notePlayIt, .scaleCircle])
     }
 
-    @Test func stepFourIsOnlyTheThemesScaleInItsPosition() throws {
-        let player = playing(step: 4)
-        let drill = try #require(player.drill)
+    @Test func stepFourTakesTurnsWithTheThemesScaleAndItsPentatonicAPassEach() throws {
+        var player = playing(step: 4)
+        var drill = try #require(player.drill)
         #expect(drill.kind == .upAndDown)
-        #expect(drill.setup.passPositions.map(\.id) == [gTheme.position])
-        #expect(drill.display?.headline == "G major · up and down")
+        #expect(drill.setup.passPositions.map(\.scale.kind) == [.major, .majorPentatonic])
+        #expect(drill.setup.passPositions.first?.id == gTheme.position)
+        var headlines: [String?] = []
+        for index in 0..<3 {
+            drill = try #require(player.drill)
+            headlines.append(drill.display?.headline)
+            player.handle(.skip(at: s(101 + Double(index))))
+        }
+        #expect(headlines == ["G major · up and down", "G major pentatonic · up and down", "G major · up and down"])
+    }
+
+    @Test func inMinorStepFourLeavesTheBluesScaleOut() throws {
+        let em = Theme(key: .minor(.e), position: .init(system: .caged, number: CAGEDShape.e.number), stringSet: .dGB)
+        let player = playing(step: 4, routine(themed(em)))
+        let drill = try #require(player.drill)
+        #expect(drill.setup.passPositions.map(\.scale.kind) == [.naturalMinor, .minorPentatonic])
     }
 
     @Test func circleStepsStartFromTheThemeAgainstTheirBest() throws {
