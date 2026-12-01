@@ -73,6 +73,8 @@ struct RealProportionNeck: View {
 struct NoteCirclePrompt<Resting: View>: View {
     let display: DrillDisplay?
     let fretboard: Fretboard
+    /// String circle: round the circle along each string in turn.
+    var byString = false
     let now: Duration
     @ViewBuilder let resting: Resting
 
@@ -82,7 +84,8 @@ struct NoteCirclePrompt<Resting: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            CircleHeader(progress: display?.circle, detail: "every one, frets \(frets.lowerBound)–\(frets.upperBound)",
+            CircleHeader(progress: display?.circle,
+                         detail: "\(byString ? "string by string" : "every one"), frets \(frets.lowerBound)–\(frets.upperBound)",
                          now: now, name: \.tonic.description) { resting }
             RealProportionNeck(diagram: FretboardDiagram(drill: display, on: fretboard, fretWindow: frets))
                 .padding(16)

@@ -644,12 +644,13 @@ enum Snapshots {
 
     /// The neck by itself: zoomed, and at each fade stage.
     /// Note circle from E, in layout C: idle, part way (a wrong note in the third key) and at its end, each against a
-    /// best set by a slower circle logged first; and part way from A minor, its keys named by tonic alone ("A", not "Am").
+    /// best set by a slower circle logged first; part way from A minor, its keys named by tonic alone ("A", not "Am");
+    /// and String circle part way along string 5.
     private static func saveNoteCircle() async throws {
-        func circle(_ key: Key = .major(.e)) -> (DrillViewModel, AttemptLog) {
+        func circle(_ key: Key = .major(.e), kind: DrillKind = .noteCircle) -> (DrillViewModel, AttemptLog) {
             let model = DrillViewModel()
             let log = AttemptLog.inMemory()
-            model.kind = .noteCircle
+            model.kind = kind
             model.options.key = key
             model.keepOptionsForSnapshot()
             model.log = log
@@ -678,6 +679,12 @@ enum Snapshots {
             minor.playCircleForSnapshot(18)
         }
         minor.stop()
+        let (strings, stringsLog) = circle(kind: .stringCircle)
+        try await save("note-circle-by-string", DrillView(model: strings), log: stringsLog) {
+            strings.start(seed: 1)
+            strings.playCircleForSnapshot(15)
+        }
+        strings.stop()
     }
 
     /// Scale circle from E major's C shape, in layout C: idle; a pass mid-fade at level 1 (three notes in, seven seconds

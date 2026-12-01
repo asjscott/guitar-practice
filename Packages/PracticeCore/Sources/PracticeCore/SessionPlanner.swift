@@ -95,7 +95,7 @@ public enum SessionPlanner {
             notices.append("Progressions are left out: " + progressionNotice(for: setup, problem: progressionProblem))
         }
         let steps: [(DrillKind, SessionBlock.End, DrillSetup)] = [
-            (.noteCircle, .whenDone, setup),
+            (day.isMultiple(of: 2) ? .noteCircle : .stringCircle, .whenDone, setup),
             (noteDrill(day: day, hasSound: hasSound, hearFindItUnlocked: hearFindItUnlocked), .planned(noteDrillLength),
              setup),
             (.scaleCircle, .whenDone, setup),

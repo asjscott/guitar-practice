@@ -107,7 +107,8 @@ struct DrillView: View {
 
     @ViewBuilder private var notes: some View {
         if model.kind.goesRoundTheCircle {
-            NoteCirclePrompt(display: model.snapshot.display, fretboard: model.fretboard, now: .seconds(model.now)) {
+            NoteCirclePrompt(display: model.snapshot.display, fretboard: model.fretboard, byString: model.kind == .stringCircle,
+                             now: .seconds(model.now)) {
                 DrillRestingText(model: model)
             }
         } else {

@@ -217,6 +217,11 @@ struct SessionRoutineTests {
         #expect(player.summary.blocks.map(\.kind) == [.noteCircle, .notePlayIt, .scaleCircle])
     }
 
+    @Test func stepOneIsNoteCircleOnEvenDaysAndStringCircleOnOddOnes() {
+        #expect(routine(day: 10).blocks.first?.kind == .noteCircle)
+        #expect(routine(day: 11).blocks.first?.kind == .stringCircle)
+    }
+
     @Test func stepFourTakesTurnsWithTheThemesScaleAndItsPentatonicAPassEach() throws {
         var player = playing(step: 4)
         var drill = try #require(player.drill)

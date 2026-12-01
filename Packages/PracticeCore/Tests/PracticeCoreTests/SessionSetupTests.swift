@@ -39,7 +39,7 @@ struct SessionSetupTests {
 struct DrillModuleTests {
     @Test func everyDrillSoFarIsInFretboardNotesWithItsSavedID() {
         let notes = DrillKind.all.filter { $0.module == .notes }
-        #expect(notes.map(\.id) == ["notePlayIt", "allInstances", "noteCircle", "hearFindIt", "fretNameIt"])
+        #expect(notes.map(\.id) == ["notePlayIt", "allInstances", "noteCircle", "stringCircle", "hearFindIt", "fretNameIt"])
         #expect(DrillModule.allCases.map(\.title) == ["Fretboard notes", "Scales in position", "Triads", "Progressions"])
     }
 

@@ -72,7 +72,7 @@ struct SessionPlayingView: View {
         let now = Duration.seconds(model.now)
         switch kind.module {
         case .notes where kind.goesRoundTheCircle:
-            NoteCirclePrompt(display: display, fretboard: model.fretboard, now: now) {}
+            NoteCirclePrompt(display: display, fretboard: model.fretboard, byString: kind == .stringCircle, now: now) {}
                 .padding(.top, 8)
         case .scales where kind.goesRoundTheCircle:
             ScaleCirclePrompt(display: display, position: model.theme?.theme.position(on: model.fretboard),

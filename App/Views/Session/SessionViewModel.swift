@@ -207,6 +207,9 @@ final class SessionViewModel: MetronomePanelOwner {
             case .noteCircle:
                 let tonics = key.circleOfFifths.prefix(2).map { $0.tonic.description }
                 return "Every \(tonics.joined(separator: ", then every ")), … frets 0–12"
+            case .stringCircle:
+                let tonics = key.circleOfFifths.prefix(3).map { $0.tonic.description }
+                return "\(tonics.joined(separator: ", ")), … along string 6, then each string to 1"
             case .scaleCircle:
                 return "\(key), \(position), round all 12 keys"
             case .upAndDown:

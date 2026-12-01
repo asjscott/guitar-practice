@@ -8,6 +8,7 @@ public struct DrillKind: Identifiable, Sendable {
         .notePlayIt,
         .allInstances,
         .noteCircle,
+        .stringCircle,
         .hearFindIt,
         .fretNameIt,
         .upAndDown,
