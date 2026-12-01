@@ -26,8 +26,8 @@ public struct ProgressionProgress: Hashable, Sendable {
     /// The run's time through, from 1.
     public var timeThrough: Int
 
-    /// What the chord on the neck is played at.
-    public var fadeLevel: FadeLevel
+    /// What the chord on the neck is played at; nil in Free time, which doesn't fade.
+    public var fadeLevel: FadeLevel?
 
     /// The count-in's beat, 1–4, while it counts in.
     public var countIn: Int?
@@ -48,9 +48,9 @@ public struct ProgressionProgress: Hashable, Sendable {
     /// In Target top note, the line's note for each chord, at every fade stage; else nil.
     public var topNotes: [TopNote]?
 
-    /// "3rd time through · Level 2".
+    /// "3rd time through · Level 2"; without a level, "3rd time through".
     public var timeThroughText: String {
-        "\(timeThrough.ordinal) time through · \(fadeLevel)"
+        ["\(timeThrough.ordinal) time through", fadeLevel?.description].compactMap { $0 }.joined(separator: " · ")
     }
 }
 

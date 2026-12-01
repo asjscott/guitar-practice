@@ -9,8 +9,9 @@ extension DrillKind {
         }
 }
 
-/// Free time: the progression's backing round and round, with the position shown, until it is stopped. There are no
-/// prompts and no attempts, and it doesn't fade. Pausing stops the backing; Resume counts it in again.
+/// Free time: the progression's backing round and round, with the position shown faintly and a voicing of the chord
+/// sounding over it, and the chords as a timeline, until it is stopped. There are no prompts and no attempts, and it
+/// doesn't fade. Pausing stops the backing; Resume counts it in again.
 public struct FreeTimeDrill: Drill {
     public private(set) var phase: DrillPhase = .idle
     public let setup: DrillSetup
@@ -89,31 +90,73 @@ public struct FreeTimeDrill: Drill {
         phase = .waiting
     }
 
-    /// The chord sounding now; nil during the count-in.
-    private var sounding: Triad? {
-        guard let backing, let progression, now >= backing.start(ofTimeThrough: 0) else { return nil }
-        let length = backing.start(ofTimeThrough: 1) - backing.start(ofTimeThrough: 0)
-        let into = (now - backing.start(ofTimeThrough: 0)) / length
-        let bar = Int((into - into.rounded(.down)) * Double(backing.barsPerTimeThrough))
-        var bars = 0
-        for (chord, step) in zip(chords, progression.steps) {
-            bars += step.bars
-            if bar < bars { return chord }
-        }
-        return chords.last
+    /// Where the backing is: the time through (from 0), and beats into it, negative during the count-in.
+    private var place: (timeThrough: Int, beat: Double)? {
+        guard let backing else { return nil }
+        let first = backing.start(ofTimeThrough: 0)
+        let beat = Duration.seconds(60) / backing.bpm
+        guard now >= first else { return (0, (now - first) / beat) }
+        let into = (now - first) / (backing.start(ofTimeThrough: 1) - first)
+        let timeThrough = into.rounded(.down)
+        return (Int(timeThrough), (into - timeThrough) * Double(backing.barsPerTimeThrough * Backing.beatsPerBar))
     }
 
-    /// The chord that sounds, over the position, its notes named and its roots marked.
+    /// The index of the chord sounding now; nil during the count-in.
+    private var current: Int? {
+        guard let progression, let place, place.beat >= 0 else { return nil }
+        let bar = Int(place.beat) / Backing.beatsPerBar
+        var bars = 0
+        for (index, step) in progression.steps.enumerated() {
+            bars += step.bars
+            if bar < bars { return index }
+        }
+        return chords.indices.last
+    }
+
+    private var sounding: Triad? { current.map { chords[$0] } }
+
+    /// A voicing of the chord in the position: on the theme's string set, or in free practice one of those chosen,
+    /// where it has one there; else on any.
+    private func voicing(of chord: Triad, in position: Position) -> TriadVoicing? {
+        let voicings = fretboard.voicings(of: chord, in: position)
+        let sets = setup.theme?.stringSet.map { [$0] } ?? setup.options.stringSets
+        return voicings.first { sets.contains($0.stringSet) } ?? voicings.first
+    }
+
+    /// The position faintly, and over it a voicing of the chord that sounds, in full, its notes named and its root
+    /// marked; the chords as a timeline.
     public var display: DrillDisplay? {
         guard isRunning, phase != .paused, let progression, let position else { return nil }
-        let scale = position.scale
-        let markers = position.locations.map { location in
-            let name = fretboard.name(at: location, in: scale)
-            return DrillDisplay.Marker(location: location, label: name.description, isAnswer: name == scale.tonic)
+        var markers: [DrillDisplay.Marker] = []
+        if let chord = sounding, let voicing = voicing(of: chord, in: position) {
+            markers = fretboard.locationsLowToHigh(of: voicing).map { location in
+                let pitchClass = fretboard.pitch(at: location).pitchClass
+                let name = voicing.triad.notes.first { $0.pitchClass == pitchClass } ?? key.spell(pitchClass)
+                return DrillDisplay.Marker(location: location, label: name.description,
+                                           isAnswer: pitchClass == voicing.triad.root.pitchClass)
+            }
         }
-        return DrillDisplay(headline: sounding?.shortName ?? "Free time",
-                            subline: "\(progression.name) in \(key.shortName) · \(position.name)",
-                            feedback: sounding == nil ? "Counting in…" : "Play what you like", result: .waiting,
-                            markers: markers)
+        var display = DrillDisplay(headline: sounding?.shortName ?? "Free time",
+                                   subline: "\(progression.name) in \(key.shortName) · \(position.name)",
+                                   feedback: sounding == nil ? "Counting in…" : "Play what you like", result: .waiting,
+                                   markers: markers)
+        display.backdrop = position.backdrop(on: fretboard)
+        display.progression = progress(of: progression, fretWindow: position.fretWindow)
+        return display
+    }
+
+    private func progress(of progression: Progression, fretWindow: ClosedRange<Int>) -> ProgressionProgress? {
+        guard let backing, let place else { return nil }
+        let blocks = zip(chords, progression.steps).map { chord, step in
+            ProgressionProgress.Block(name: chord.shortName, numeral: step.numeral.text,
+                                      beats: step.bars * Backing.beatsPerBar, outcome: nil)
+        }
+        var countIn: Int?
+        if place.beat < 0, now >= backing.start {
+            countIn = min(4, Int((now - backing.start) / (Duration.seconds(60) / backing.bpm)) + 1)
+        }
+        return ProgressionProgress(blocks: blocks, current: current, beat: place.beat, timeThrough: place.timeThrough + 1,
+                                   fadeLevel: nil, countIn: countIn, tempo: backing.bpm, fretWindow: fretWindow,
+                                   topNotes: nil)
     }
 }

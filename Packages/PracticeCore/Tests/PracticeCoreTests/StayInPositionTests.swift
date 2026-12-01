@@ -11,13 +11,15 @@ struct ProgressionRun {
     let progression = Progression.named("I–V–vi–IV")!
     let key = Key.major(.g)
 
-    init(_ kind: DrillKind, fadeLevels: FadeLevels = FadeLevels(), override: FadeLevel? = nil) {
+    init(_ kind: DrillKind, fadeLevels: FadeLevels = FadeLevels(), override: FadeLevel? = nil,
+         stringSets: Set<StringSet> = Set(StringSet.allCases)) {
         var options = DrillOptions()
         options.key = key
         options.progression = progression
         options.position = Position.ID(system: .caged, number: CAGEDShape.e.number)
         options.backing = BackingSettings(tempo: 60)
         options.triadFade = override
+        options.stringSets = stringSets
         var setup = DrillSetup(fretboard: fretboard, options: options, seed: 1)
         setup.fadeLevels = fadeLevels
         drill = kind.makeDrill(setup)
