@@ -94,6 +94,9 @@ public struct DrillDisplay: Hashable, Sendable {
 
     public var markers: [Marker]
 
+    /// Drawn faintly under the markers, where they leave room: the position in Stay in position and Free time.
+    public var backdrop: [Marker] = []
+
     /// A row under the feedback; empty in most drills.
     public var chips: [Chip] = []
 
@@ -143,6 +146,17 @@ public struct DrillDisplay: Hashable, Sendable {
         case .waiting, .idle, .paused:
             result = .waiting
             feedback = moment.isHeld ? "Wait for the chime" : "Listening…"
+        }
+    }
+}
+
+extension Position {
+    /// The position's notes, faint, named in its scale, for a display's backdrop.
+    func backdrop(on fretboard: Fretboard) -> [DrillDisplay.Marker] {
+        locations.map { location in
+            let name = fretboard.name(at: location, in: scale)
+            return DrillDisplay.Marker(location: location, label: name.description, isAnswer: name == scale.tonic,
+                                       isFaint: true, opacity: 0.6)
         }
     }
 }

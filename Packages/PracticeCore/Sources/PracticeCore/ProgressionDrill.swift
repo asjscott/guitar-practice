@@ -411,6 +411,7 @@ public struct ProgressionDrill<Rules: ProgressionRules>: Drill {
                                    feedback: feedback, result: result,
                                    markers: markers(of: neck.voicing, played: neck.played, fade: fade, slot: neck.slot))
         if isHintShown || level != .last { display.highlightedStrings = Set(neck.voicing.stringSet.strings) }
+        if Rules.showsPosition { display.backdrop = position.backdrop(on: fretboard) }
         display.progression = progress(fretWindow: position.fretWindow, level: level)
         return display
     }

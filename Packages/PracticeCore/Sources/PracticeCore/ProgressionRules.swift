@@ -69,9 +69,13 @@ public protocol ProgressionRules: Sendable {
     /// chord's turn; nil (the default) for none.
     static func topNotes(of progression: Progression, in key: Key, position: Position,
                          on fretboard: Fretboard) -> [Pitch]?
+
+    /// Whether the position is drawn faintly behind the chord. Default: no.
+    static var showsPosition: Bool { get }
 }
 
 extension ProgressionRules {
     public static func topNotes(of progression: Progression, in key: Key, position: Position,
                                 on fretboard: Fretboard) -> [Pitch]? { nil }
+    public static var showsPosition: Bool { false }
 }

@@ -53,6 +53,26 @@ struct ProgressionRun {
 
 @Suite("Stay in position")
 struct StayInPositionTests {
+    @Test func thePositionIsShownFadedBehindTheChord() throws {
+        var run = ProgressionRun(.stayInPosition)
+        run.start()
+        run.tick(5)
+        let display = try #require(run.drill.display)
+        #expect(Set(display.backdrop.map(\.location)) == Set(run.position.locations))
+        #expect(display.backdrop.allSatisfy { $0.isFaint })
+        #expect(display.markers.contains { !$0.isFaint })
+    }
+
+    @Test func theOtherProgressionDrillsShowNoPosition() throws {
+        for kind in [DrillKind.nearestVoicing, .targetTopNote] {
+            var run = ProgressionRun(kind)
+            run.start()
+            run.tick(5)
+            let display = try #require(run.drill.display)
+            #expect(display.backdrop.isEmpty)
+        }
+    }
+
     @Test func eachTimeThroughExpectsEachChordsNextVoicingUpTheNeckWrappingPerChord() {
         var run = ProgressionRun(.stayInPosition)
         run.start()
