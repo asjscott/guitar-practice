@@ -484,6 +484,15 @@ enum LogCheck {
                     "two passes in a session")
         try require(old.fadeLevels(in: positions, on: []).level(of: subject) == FadeLevel(1),
                     "a session without run ids is one run")
+
+        // As logged before levels, at the old stages (Nov 25, 2026): left out, so a clean pass at Shown moves nothing.
+        let staged = AttemptLog.inMemory()
+        _ = run(passes: 1, in: staged)
+        for attempt in try staged.context.fetch(FetchDescriptor<LoggedAttempt>()) {
+            (attempt.fadeLevel, attempt.fadeStageRaw, attempt.runID) = (nil, "shown", nil)
+        }
+        staged.save()
+        try require(staged.fadeLevels(in: positions, on: []).level(of: subject) == .first, "old stages are left out")
     }
 
     /// Fret → name it logs each note's speed level, and a clean run moves it up one: two runs take it to level 2. In

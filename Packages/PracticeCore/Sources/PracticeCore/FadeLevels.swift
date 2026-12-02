@@ -6,13 +6,8 @@ import TheoryCore
 /// drill that fades keeps one per kind of subject, and decides what makes a prompt complete and clean.
 public struct FadeLadder<Subject: Hashable & Sendable>: Hashable, Sendable {
     private var levels: [Subject: FadeLevel] = [:]
-    /// The run's counted prompts of each subject: whether all were clean, and the levels it moves between.
-    private var run: [Subject: RunCount] = [:]
-
-    private struct RunCount: Hashable, Sendable {
-        var isClean: Bool
-        var steps: [FadeLevel]
-    }
+    /// Whether all the run's counted prompts of each subject were clean.
+    private var run: [Subject: Bool] = [:]
 
     public init() {}
 
@@ -22,19 +17,17 @@ public struct FadeLadder<Subject: Hashable & Sendable>: Hashable, Sendable {
     /// Where this run takes it: one up if every prompt counted was clean, one down if any wasn't.
     public func levelAfterRun(of subject: Subject) -> FadeLevel {
         let reached = level(of: subject)
-        guard let count = run[subject] else { return reached }
-        return count.isClean ? count.steps.first { $0 > reached } ?? reached : count.steps.last { $0 < reached } ?? .first
+        guard let isClean = run[subject] else { return reached }
+        return isClean ? FadeLevel.all.first { $0 > reached } ?? reached : FadeLevel.all.last { $0 < reached } ?? .first
     }
 
     /// Every subject counted so far; any other is at the first level.
     var subjects: Set<Subject> { Set(levels.keys).union(run.keys) }
 
-    /// Counts a complete prompt of this run. `steps` are the levels it moves between: all of them, unless it was logged
-    /// at a fade stage (`FadeLevel.stageSteps`).
-    public mutating func count(_ subject: Subject, playedAt played: FadeLevel, isClean: Bool,
-                               steps: [FadeLevel] = FadeLevel.all) {
+    /// Counts a complete prompt of this run.
+    public mutating func count(_ subject: Subject, playedAt played: FadeLevel, isClean: Bool) {
         guard played == level(of: subject) else { return }
-        run[subject] = RunCount(isClean: isClean && run[subject]?.isClean != false, steps: run[subject]?.steps ?? steps)
+        run[subject] = isClean && run[subject] != false
     }
 
     /// The run is over: each subject counted moves to its level after it.
@@ -44,14 +37,9 @@ public struct FadeLadder<Subject: Hashable & Sendable>: Hashable, Sendable {
     }
 }
 
-extension FadeLevel {
-    /// The levels the old fade stages moved between: Shown, Faded and Hidden.
-    public static let stageSteps = FadeStage.allCases.map(FadeLevel.init)
-}
-
 /// The fade levels reached in the scale and triad drills, from the logged passes and voicings: each scale kind in
 /// each position, and each shape of triad voicing, moving at most one level a run (`FadeLadder`). A session is one run.
-/// Passes that aren't complete don't count.
+/// Passes that aren't complete don't count, and neither does anything logged at the old fade stages, before levels.
 public struct FadeLevels: Hashable, Sendable {
     /// What a pass's level belongs to, whatever the key, capo and octave.
     public struct Subject: Hashable, Sendable {
@@ -190,8 +178,7 @@ public struct FadeLevels: Hashable, Sendable {
         let results = notes.map(\.result)
         guard let first = notes.first, results.isComplete(size: first.size),
               Set(notes.map(\.place)) == Set(0..<max(0, first.size)) else { return }
-        passes.count(first.subject.lowest, playedAt: first.level, isClean: results.isClean(size: first.size),
-                     steps: first.steps)
+        passes.count(first.subject.lowest, playedAt: first.level, isClean: results.isClean(size: first.size))
     }
 
     /// What its voicings are played at: the level reached before this run.
@@ -207,7 +194,7 @@ public struct FadeLevels: Hashable, Sendable {
               last.result.outcome == .timedOut || last.result.outcome == .answered && notes.count == first.shape.noteCount
         else { return }
         let isClean = notes.allSatisfy { $0.result.firstRight && !$0.result.hinted }
-        voicings.count(first.shape, playedAt: first.level, isClean: isClean, steps: first.steps)
+        voicings.count(first.shape, playedAt: first.level, isClean: isClean)
     }
 
     /// Counts passes of this run.
@@ -226,29 +213,12 @@ extension FadeLevels {
         public let size: Int
         public let place: Int
         let result: NoteResult
-        /// The levels the pass moves between.
-        let steps: [FadeLevel]
 
         /// `hinted`: whether a hint had been used in the pass by then.
         public init(subject: Subject, level: FadeLevel, hinted: Bool, size: Int, place: Int, outcome: Attempt.Outcome,
                     firstRight: Bool) {
-            self.init(subject: subject, level: level, steps: FadeLevel.all, hinted: hinted, size: size, place: place,
-                      outcome: outcome, firstRight: firstRight)
-        }
-
-        /// Logged before fade levels, at a stage: it moves between Shown, Faded and Hidden, as the stages did, so that
-        /// no progress is lost.
-        public init(subject: Subject, stage: FadeStage, hinted: Bool, size: Int, place: Int, outcome: Attempt.Outcome,
-                    firstRight: Bool) {
-            self.init(subject: subject, level: FadeLevel(stage), steps: FadeLevel.stageSteps, hinted: hinted, size: size,
-                      place: place, outcome: outcome, firstRight: firstRight)
-        }
-
-        private init(subject: Subject, level: FadeLevel, steps: [FadeLevel], hinted: Bool, size: Int, place: Int,
-                     outcome: Attempt.Outcome, firstRight: Bool) {
             self.subject = subject
             self.level = level
-            self.steps = steps
             self.size = size
             self.place = place
             result = NoteResult(outcome: outcome, firstRight: firstRight, hinted: hinted)
@@ -277,51 +247,28 @@ extension FadeLevels {
         /// Which of the voicing's notes it is (0 = lowest).
         public let place: Int
         let result: NoteResult
-        /// The levels the voicing moves between.
-        let steps: [FadeLevel]
 
         /// `hinted`: whether a hint had been used in the voicing by then.
         public init(shape: VoicingShape, level: FadeLevel, hinted: Bool, place: Int, outcome: Attempt.Outcome,
                     firstRight: Bool) {
-            self.init(shape: shape, level: level, steps: FadeLevel.all, hinted: hinted, place: place, outcome: outcome,
-                      firstRight: firstRight)
-        }
-
-        /// Logged before fade levels, at a stage: it moves between Shown, Faded and Hidden, as the stages did, so that
-        /// no progress is lost.
-        public init(shape: VoicingShape, stage: FadeStage, hinted: Bool, place: Int, outcome: Attempt.Outcome,
-                    firstRight: Bool) {
-            self.init(shape: shape, level: FadeLevel(stage), steps: FadeLevel.stageSteps, hinted: hinted, place: place,
-                      outcome: outcome, firstRight: firstRight)
-        }
-
-        /// With its place in the group, which can be a climb: at a level, or logged before levels at a stage.
-        public init?(shape: VoicingShape, level: FadeLevel?, stage: FadeStage?, hinted: Bool, groupPlace: Int,
-                    outcome: Attempt.Outcome, firstRight: Bool) {
-            let place = groupPlace % shape.noteCount
-            if let level {
-                self.init(shape: shape, level: level, hinted: hinted, place: place, outcome: outcome, firstRight: firstRight)
-            } else if let stage {
-                self.init(shape: shape, stage: stage, hinted: hinted, place: place, outcome: outcome, firstRight: firstRight)
-            } else {
-                return nil
-            }
-        }
-
-        private init(shape: VoicingShape, level: FadeLevel, steps: [FadeLevel], hinted: Bool, place: Int,
-                     outcome: Attempt.Outcome, firstRight: Bool) {
             self.shape = shape
             self.level = level
-            self.steps = steps
             self.place = place
             result = NoteResult(outcome: outcome, firstRight: firstRight, hinted: hinted)
+        }
+
+        /// With its place in the group, which can be a climb.
+        public init(shape: VoicingShape, level: FadeLevel, hinted: Bool, groupPlace: Int, outcome: Attempt.Outcome,
+                    firstRight: Bool) {
+            self.init(shape: shape, level: level, hinted: hinted, place: groupPlace % shape.noteCount, outcome: outcome,
+                      firstRight: firstRight)
         }
 
         /// Nil unless the attempt was in a triad, with its level.
         public init?(_ attempt: Attempt, in tuning: Tuning) {
             guard case .triad(let facts) = attempt.facts, let level = facts.fadeLevel, let place = attempt.group?.place
             else { return nil }
-            self.init(shape: VoicingShape(facts, in: tuning), level: level, stage: nil, hinted: facts.hinted,
+            self.init(shape: VoicingShape(facts, in: tuning), level: level, hinted: facts.hinted,
                       groupPlace: place, outcome: attempt.outcome, firstRight: attempt.firstRight)
         }
     }

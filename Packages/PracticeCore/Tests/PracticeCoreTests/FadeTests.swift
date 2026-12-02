@@ -14,14 +14,6 @@ private func pass(_ subject: FadeLevels.Subject = eShape, at level: Int = 0, cle
     }
 }
 
-/// A pass logged before fade levels, at a stage.
-private func oldPass(at stage: FadeStage, clean: Bool = true) -> [FadeLevels.Note] {
-    (0..<3).map { place in
-        FadeLevels.Note(subject: eShape, stage: stage, hinted: false, size: 3, place: place, outcome: .answered,
-                        firstRight: clean || place != 1)
-    }
-}
-
 /// Clean passes from level 0 up to `level`.
 private func climb(to level: Int) -> [[FadeLevels.Note]] { (0..<level).map { pass(at: $0) } }
 
@@ -99,16 +91,6 @@ struct FadeLevelsTests {
         octaveUp.position = .init(system: .caged, number: 1, octave: 1)
         #expect(level(after: pass(octaveUp)) == 1)
         #expect(fold([pass()]).level(of: octaveUp) == FadeLevel(1))
-    }
-
-    /// Shown, Faded and Hidden read as 0, 2 and 6, and moved between them as the stages did, so nothing is lost.
-    @Test func oldStagesCarryOver() {
-        #expect(level(after: oldPass(at: .shown)) == 2)
-        #expect(level(after: oldPass(at: .shown), oldPass(at: .faded)) == 6)
-        #expect(level(after: oldPass(at: .shown), oldPass(at: .faded), oldPass(at: .hidden, clean: false)) == 2)
-        #expect(level(after: oldPass(at: .faded)) == 0)
-        #expect(level(after: oldPass(at: .shown), pass(at: 2)) == 3)
-        #expect(level(after: oldPass(at: .shown), oldPass(at: .faded), pass(at: 6, clean: false)) == 5)
     }
 }
 

@@ -63,20 +63,6 @@ struct TriadFadeFoldTests {
         }
     }
 
-    @Test func voicingsLoggedAtAStageMoveAsTheStagesDid() {
-        func old(_ stage: FadeStage, wrong: Bool = false) -> [FadeLevels.VoicingNote] {
-            (0..<3).map {
-                FadeLevels.VoicingNote(shape: shape, stage: stage, hinted: false, place: $0, outcome: .answered,
-                                       firstRight: !wrong)
-            }
-        }
-        #expect(level(after: old(.shown)) == 2)
-        #expect(level(after: old(.shown), old(.faded)) == 6)
-        #expect(level(after: old(.shown), old(.faded), old(.hidden, wrong: true)) == 2)
-        // Then on by levels.
-        #expect(level(after: old(.shown), voicing(at: 2)) == 3)
-    }
-
     @Test func shapesAreSeparate() {
         var levels = reached(2)
         var others = [FadeLevels.VoicingShape](repeating: shape, count: 4)

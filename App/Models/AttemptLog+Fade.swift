@@ -47,38 +47,30 @@ extension LoggedAttempt {
 }
 
 extension FadeLevels.Note {
-    /// Nil unless the attempt was in a pass, or if what is saved is unusable.
+    /// Nil unless the attempt was in a pass and saved its level: one logged at the old fade stages, before levels, is
+    /// left out (the player chose a fresh start over carrying stages over), as is one whose saved facts are unusable.
     fileprivate init?(_ attempt: LoggedAttempt) {
         guard let kind = attempt.scaleKind.flatMap(Scale.Kind.init), let number = attempt.positionNumber,
               let system = attempt.positionSystem.flatMap(Position.System.init),
               let size = attempt.groupSize, let place = attempt.groupPlace, let outcome = attempt.outcome,
-              !attempt.tuning.isEmpty else { return nil }
+              let level = attempt.fadeLevel, !attempt.tuning.isEmpty else { return nil }
         let subject = FadeLevels.Subject(tuning: Tuning(attempt.tuning.map { Pitch($0) }), scaleKind: kind,
                                          position: Position.ID(system: system, number: number))
-        let hinted = attempt.hinted ?? false
-        if let level = attempt.fadeLevel {
-            self.init(subject: subject, level: FadeLevel(level), hinted: hinted, size: size, place: place, outcome: outcome,
-                      firstRight: attempt.firstRight)
-        } else if let stage = attempt.fadeStageRaw.flatMap(FadeStage.init) {
-            self.init(subject: subject, stage: stage, hinted: hinted, size: size, place: place, outcome: outcome,
-                      firstRight: attempt.firstRight)
-        } else {
-            return nil
-        }
+        self.init(subject: subject, level: FadeLevel(level), hinted: attempt.hinted ?? false, size: size, place: place,
+                  outcome: outcome, firstRight: attempt.firstRight)
     }
 }
 
 extension FadeLevels.VoicingNote {
-    /// Nil unless the attempt was in a triad and saved its level, or before levels its stage, or if what is saved is
-    /// unusable.
+    /// Nil unless the attempt was in a triad and saved its level (one logged at the old stages is left out), or if
+    /// what is saved is unusable.
     fileprivate init?(_ attempt: LoggedAttempt) {
         guard let quality = attempt.chordQuality.flatMap(Triad.Quality.init), let set = attempt.stringSet.flatMap(StringSet.init),
               let inversion = attempt.inversion.flatMap(Triad.Inversion.init), let place = attempt.groupPlace,
-              let outcome = attempt.outcome, !attempt.tuning.isEmpty else { return nil }
+              let outcome = attempt.outcome, let level = attempt.fadeLevel, !attempt.tuning.isEmpty else { return nil }
         let shape = FadeLevels.VoicingShape(tuning: Tuning(attempt.tuning.map { Pitch($0) }), quality: quality,
                                             inversion: inversion, stringSet: set)
-        self.init(shape: shape, level: attempt.fadeLevel.map(FadeLevel.init),
-                  stage: attempt.fadeStageRaw.flatMap(FadeStage.init), hinted: attempt.hinted ?? false, groupPlace: place,
+        self.init(shape: shape, level: FadeLevel(level), hinted: attempt.hinted ?? false, groupPlace: place,
                   outcome: outcome, firstRight: attempt.firstRight)
     }
 }
