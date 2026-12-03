@@ -36,21 +36,21 @@ struct StringCircleTests {
     @Test func roundTheCircleOnString6AtTheLowestFretThenString5() {
         var drill = circle(from: .major(.e))
         let six = play(&drill, 12)
-        #expect(six.map(\.1) == ["E", "B", "F♯", "D♭", "A♭", "E♭", "B♭", "F", "C", "G", "D", "A"])
-        #expect(six.map(\.0) == [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5].map { at(0, $0) })
+        #expect(six.map(\.1) == ["E", "A", "D", "G", "C", "F", "B♭", "E♭", "A♭", "D♭", "F♯", "B"])
+        #expect(six.map(\.0) == [0, 5, 10, 3, 8, 1, 6, 11, 4, 9, 2, 7].map { at(0, $0) })
         let five = play(&drill, 12)
         #expect(five.map(\.1) == six.map(\.1))
-        #expect(five.map(\.0) == [7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5, 0].map { at(1, $0) })
+        #expect(five.map(\.0) == [7, 0, 5, 10, 3, 8, 1, 6, 11, 4, 9, 2].map { at(1, $0) })
     }
 
     @Test func theHeaderShowsTheNoteAndTheStringIsLit() throws {
         var drill = circle(from: .major(.e))
         play(&drill, 13)
         let display = try #require(drill.display)
-        #expect(display.headline == "B on string 5 (A)")
+        #expect(display.headline == "A on string 5 (A)")
         #expect(display.subline == "on string 5 (A) · 2 of 12")
         #expect(display.highlightedStrings == [1])
-        #expect(display.circle?.key == .major(.b))
+        #expect(display.circle?.key == .major(.a))
         #expect(display.markers.map(\.location) == [at(1, 7)])
     }
 

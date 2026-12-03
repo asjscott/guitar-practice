@@ -86,7 +86,7 @@ public struct DrillKind: Identifiable, Sendable {
     /// Asks nothing and logs nothing: Free time.
     public var hasNoPrompts: Bool { traits.contains(.hasNoPrompts) }
 
-    /// A circle drill: once round the circle of fifths from the key, against the best (`CircleProgress`).
+    /// A circle drill: once round the circle of fourths from the key, against the best (`CircleProgress`).
     public var goesRoundTheCircle: Bool { traits.contains(.goesRoundTheCircle) }
 
     /// Its prompts are climbs.

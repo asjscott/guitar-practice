@@ -3,7 +3,7 @@ import TheoryCore
 extension DrillKind {
     public static let scaleCircle = DrillKind(
         id: "scaleCircle", module: .scales, title: "Scale circle",
-        instructions: "The scale up through the position, then the next key round the circle down through the nearest one, "
+        instructions: "The scale up through the position, then the next key round the circle of 4ths down through the nearest one, "
             + "and so on through all twelve.",
         symbol: "arrow.triangle.2.circlepath", traits: .goesRoundTheCircle, rules: ScaleCircleRules.self)
 }
@@ -18,7 +18,7 @@ extension DrillSetup {
     }
 }
 
-/// Scale circle: twelve one-way passes round the circle of fifths, the first up through the start position and then
+/// Scale circle: twelve one-way passes round the circle of fourths, the first up through the start position and then
 /// each key in turn down or up through its nearest position (TheoryCore's Scale circle positions). No clicks and no
 /// timeout: the circle's time and wrong notes are set against the best, as in the Note circle. Each pass fades at its
 /// scale kind and position's level from when it starts, expecting a second a note; when one ends, the next key's

@@ -1,6 +1,6 @@
 import TheoryCore
 
-/// One circle of fifths in a circle drill, finished or not: its time and wrong notes, to set against the best.
+/// One circle of fourths in a circle drill, finished or not: its time and wrong notes, to set against the best.
 public struct CircleResult: Hashable, Sendable {
     /// The prompts' response times added up: the circle's time, but for pauses and skipped prompts.
     public let time: Duration

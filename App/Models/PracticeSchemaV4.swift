@@ -108,7 +108,7 @@ enum PracticeSchemaV4: VersionedSchema {
         /// How many attempts the whole group has, and which this is (0 = first). Nil in sweeps.
         var groupSize: Int?
         var groupPlace: Int?
-        /// Shared by the sweeps or passes of one circle of fifths; nil outside one.
+        /// Shared by the sweeps or passes of one circle (of 4ths; of 5ths before Phase 4c); nil outside one.
         var circleID: UUID?
 
         // Passes only.

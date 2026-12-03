@@ -688,7 +688,7 @@ enum Snapshots {
     }
 
     /// Scale circle from E major's C shape, in layout C: idle; a pass mid-fade at level 1 (three notes in, seven seconds
-    /// into a fade of about fifteen); the key change to B, shown whole with its first note ringed; G major's E shape
+    /// into a fade of about fifteen); the key change to A, shown whole with its first note ringed; G major's E shape
     /// at the nut, played 12 frets up; and the last level, only the roots.
     private static func saveScaleCircle() async throws {
         func circle(_ key: Key = .major(.e), _ shape: CAGEDShape = .c, level: FadeLevel? = nil) -> DrillViewModel {
@@ -809,6 +809,18 @@ enum Snapshots {
         return base
     }
 
+    /// A day whose theme, picked afresh, is in `key`.
+    private static func themeDay(_ key: Key) -> Date {
+        let base = Date(timeIntervalSince1970: 1_790_000_000)
+        let fretboard = Fretboard(tuning: .standard)
+        for offset in 0..<400 {
+            let date = base + Double(offset) * 86_400
+            let theme = AttemptLog.inMemory().theme(on: date, fretboard: fretboard, system: InstrumentSettings.defaultPositionSystem)
+            if theme.key == key { return date }
+        }
+        return base
+    }
+
     private static func steps(_ kinds: [DrillKind], details: [String], leftOut: Set<Int> = []) -> [RailStep] {
         kinds.enumerated().map { index, kind in
             leftOut.contains(index) ? RailStep(kind: kind, state: .leftOut, detail: "Left out")
@@ -819,7 +831,7 @@ enum Snapshots {
     /// Layout C's rail at setup, for G major's E shape on D-G-B with I–V–vi–IV.
     private static let routineSteps = steps(
         [.noteCircle, .notePlayIt, .scaleCircle, .upAndDown, .triadCircle, .chordsInPosition, .stayInPosition, .freeTime],
-        details: ["Every G, then every D, … frets 0–12", "Today’s note drill · 2:00", "G major, E shape, round all 12 keys",
+        details: ["Every G, then every C, … frets 0–12", "Today’s note drill · 2:00", "G major, E shape, round all 12 keys",
                   "G major, E shape, to the clicks · 1:00", "Every inversion on D-G-B, round all 12 keys",
                   "I–V–vi–IV in the E shape, no backing", "I–V–vi–IV over the backing, rock, 70 BPM",
                   "The backing loops; play what you like"])
@@ -869,6 +881,9 @@ enum Snapshots {
 
         let session = SessionViewModel()
         try await save("session-setup", SessionView(model: session))
+        // The rail's circles from E major go round in 4ths: E, A, D.
+        let eMajor = SessionViewModel()
+        try await save("session-setup-e-major", SessionView(model: eMajor)) { eMajor.showTheme(on: themeDay(.major(.e))) }
         try await save("session-setup-short", SessionView(model: session), size: CGSize(width: 1100, height: 480))
 
         let silent = AppSoundOutput(isInert: true, problem: "There’s no sound output device.")

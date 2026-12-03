@@ -3,11 +3,11 @@ import TheoryCore
 extension DrillKind {
     public static let noteCircle = DrillKind(
         id: "noteCircle", module: .notes, title: "Note circle",
-        instructions: "Every one of each key’s tonic round the circle of fifths, string 6 to string 1, lowest fret first.",
+        instructions: "Every one of each key’s tonic round the circle of 4ths, string 6 to string 1, lowest fret first.",
         symbol: "arrow.clockwise.circle", traits: .goesRoundTheCircle, rules: NoteCircleRules.self)
 }
 
-/// Note circle: twelve sweeps, one per key round the circle of fifths from the setup's key, each finding every
+/// Note circle: twelve sweeps, one per key round the circle of fourths from the setup's key, each finding every
 /// instance of the key's tonic over frets capo to capo + 12, string 6 first and lowest fret first. A location never
 /// times out; a skip leaves the circle not clean. The run ends with the circle. One attempt per location, grouped by
 /// sweep, all in circle 0.
@@ -26,7 +26,7 @@ public struct NoteCircleRules: DrillRules {
 
     public init(setup: DrillSetup) {
         self.setup = setup
-        keys = setup.chosenKey.circleOfFifths
+        keys = setup.chosenKey.circleOfFourths
     }
 
     public mutating func begin() {

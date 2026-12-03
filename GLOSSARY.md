@@ -16,9 +16,9 @@ _Avoid_: Note class, chroma
 A tonic plus a mode (major or minor) that decides how notes are spelled. The app uses twelve major keys (C G D A E B F♯ F B♭ E♭ A♭ D♭) and their relative minors.
 _Avoid_: Scale (a key is not a scale), tonality
 
-**Circle of fifths**:
-The twelve major keys in order, each a fifth above the last: C G D A E B F♯ D♭ A♭ E♭ B♭ F, and back to C. Their relative minors follow it in the same order. A session goes round it from the theme's key, sharpward.
-_Avoid_: Cycle of fifths, circle of fourths (that is the same circle the other way)
+**Circle of fourths**:
+The twelve major keys in order, each a fourth above the last: C F B♭ E♭ A♭ D♭ F♯ B E A D G, and back to C. Their relative minors follow it in the same order. Every circle drill goes round it from the theme's key, flatward, as the book's practice method does (E → A → D …). Circles logged before Phase 4c went the other way, in fifths; a circle's time doesn't depend on the order, so their results still count.
+_Avoid_: Circle of fifths, cycle of fourths
 
 **Spelling**:
 The written name of a pitch class, with its accidental, chosen from context: the key's signature for key notes, the scale's degree formula for scale notes (A blues has E♭, not D♯), and sharps when no key applies.

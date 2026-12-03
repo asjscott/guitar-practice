@@ -38,8 +38,8 @@ private func triadAsked(_ drill: any Drill) -> String? {
 
 /// E major on D-G-B, frets 0–12: root position at 2 1 0, 1st inversion at 6 4 5, 2nd at 9 9 9.
 private let eMajor = [[2, 1, 0], [6, 4, 5], [9, 9, 9], [6, 4, 5], [2, 1, 0]]
-/// B major: 2nd inversion at 4 4 4, root position at 9 8 7.
-private let bMajor = [[4, 4, 4], [9, 8, 7], [4, 4, 4]]
+/// A major: 2nd inversion at 2 2 2, root position at 7 6 5, 1st inversion at 11 9 10.
+private let aMajor = [[2, 2, 2], [7, 6, 5], [11, 9, 10], [7, 6, 5], [2, 2, 2]]
 
 @Suite("Triad circle: climbs")
 struct TriadCircleClimbTests {
@@ -57,8 +57,8 @@ struct TriadCircleClimbTests {
         var drill = circle(from: .major(.e))
         #expect(triadAsked(drill) == "E major")
         #expect(finishClimb(&drill) == eMajor)
-        #expect(triadAsked(drill) == "B major")
-        #expect(finishClimb(&drill) == bMajor)
+        #expect(triadAsked(drill) == "A major")
+        #expect(finishClimb(&drill) == aMajor)
     }
 
     @Test func twelveClimbsRoundTheCircleSpelledAsTheAppsKeys() {
@@ -68,8 +68,8 @@ struct TriadCircleClimbTests {
             asked.append(triadAsked(drill) ?? "–")
             finishClimb(&drill)
         }
-        #expect(asked == ["E major", "B major", "F♯ major", "D♭ major", "A♭ major", "E♭ major", "B♭ major", "F major",
-                          "C major", "G major", "D major", "A major"])
+        #expect(asked == ["E major", "A major", "D major", "G major", "C major", "F major", "B♭ major", "E♭ major",
+                          "A♭ major", "D♭ major", "F♯ major", "B major"])
         drill.handle(.tick(at: s(10_000)))
         #expect(!drill.isRunning)
     }
@@ -81,7 +81,7 @@ struct TriadCircleClimbTests {
             asked.append(triadAsked(drill) ?? "–")
             finishClimb(&drill)
         }
-        #expect(asked == ["C♯ minor", "G♯ minor", "D♯ minor", "B♭ minor"])
+        #expect(asked == ["C♯ minor", "F♯ minor", "B minor", "E minor"])
     }
 }
 
@@ -137,7 +137,7 @@ struct TriadCircleRangeTests {
         }
         try #require(drill.nothingToPromptReason == nil)
         #expect(drill.display?.highlightedStrings == Set(set.strings))
-        for key in Key.major(.d).circleOfFifths {
+        for key in Key.major(.d).circleOfFourths {
             let up = fretboard.voicings(of: Triad(.major, root: key.tonic), on: set, frets: 0...22)
                 .map { $0.locations.map(\.fret) }
             #expect(up.count >= 2)
@@ -163,9 +163,9 @@ struct TriadCircleAttemptTests {
         finishClimb(&drill)
         finishClimb(&drill)
         let attempts = drill.attempts
-        #expect(attempts.map { $0.location?.fret } == (eMajor + bMajor).flatMap { $0 })
+        #expect(attempts.map { $0.location?.fret } == (eMajor + aMajor).flatMap { $0 })
         #expect(attempts.prefix(15).allSatisfy { $0.group?.number == 0 && $0.group?.size == 15 })
-        #expect(attempts.dropFirst(15).allSatisfy { $0.group?.number == 1 && $0.group?.size == 9 })
+        #expect(attempts.dropFirst(15).allSatisfy { $0.group?.number == 1 && $0.group?.size == 15 })
         #expect(attempts.prefix(15).map(\.group?.place) == Array(0..<15))
         #expect(attempts.allSatisfy { $0.group?.circle == 0 })
         guard case .triad(let facts) = try #require(attempts.first?.facts) else {
@@ -265,7 +265,7 @@ struct TriadCircleTimeTests {
         var drill = circle(from: .major(.e))
         finishClimb(&drill)
         let clock = try #require(drill.display?.circle)
-        #expect(clock.placeText == "B · 2 of 12")
+        #expect(clock.placeText == "A · 2 of 12")
         // Fifteen notes a second apart, each timed from the last.
         #expect(drill.promptStart == s(15))
         #expect(clock.time(at: s(16)) == s(16))

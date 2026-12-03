@@ -540,7 +540,7 @@ final class DrillViewModel: MetronomePanelOwner {
     /// The run's sweeps, in All instances.
     var sweeps: [SweepResult] { kind.goesRoundTheCircle ? [] : drill.sweeps }
 
-    /// The run's circle of fifths so far, in circle drills; nil before an attempt.
+    /// The run's circle of fourths so far, in circle drills; nil before an attempt.
     var circle: CircleResult? { kind.goesRoundTheCircle ? CircleResult(attempts: snapshot.attempts) : nil }
 
     /// The circle's best before the run, in circle drills.

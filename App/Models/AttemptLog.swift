@@ -125,7 +125,7 @@ final class RunLog {
         log.save()
     }
 
-    /// One id per group (`AttemptGroup.number`), or per circle of fifths (`AttemptGroup.circle`), in the run.
+    /// One id per group (`AttemptGroup.number`), or per circle of fourths (`AttemptGroup.circle`), in the run.
     private static func id(for number: Int, in ids: inout [Int: UUID]) -> UUID {
         if let id = ids[number] { return id }
         let id = UUID()

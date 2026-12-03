@@ -3,11 +3,11 @@ import TheoryCore
 extension DrillKind {
     public static let stringCircle = DrillKind(
         id: "stringCircle", module: .notes, title: "String circle",
-        instructions: "Each key’s tonic round the circle of fifths along string 6, then each string up to string 1, at its lowest fret.",
+        instructions: "Each key’s tonic round the circle of 4ths along string 6, then each string up to string 1, at its lowest fret.",
         symbol: "arrow.clockwise.circle.fill", traits: .goesRoundTheCircle, rules: StringCircleRules.self)
 }
 
-/// String circle: Note circle's other day. Each string from 6 to 1 in turn, round the circle of fifths from the setup's
+/// String circle: Note circle's other day. Each string from 6 to 1 in turn, round the circle of fourths from the setup's
 /// key along it, finding each key's tonic at its lowest fret from the capo to capo + 12: 72 prompts. A location never
 /// times out; a skip leaves the circle not clean. The run ends with the circle. One attempt per prompt, grouped by key
 /// (six each, one per string), all in circle 0, so that a circle's result reads as Note circle's does.
@@ -23,7 +23,7 @@ public struct StringCircleRules: DrillRules {
 
     public init(setup: DrillSetup) {
         self.setup = setup
-        let keys = setup.chosenKey.circleOfFifths
+        let keys = setup.chosenKey.circleOfFourths
         self.keys = keys
         let fretboard = setup.fretboard
         let frets = fretboard.capo...min(fretboard.capo + NoteCircleRules.fretSpan, Fretboard.frets.upperBound)
