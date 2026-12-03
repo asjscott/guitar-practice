@@ -3,12 +3,12 @@ import TheoryCore
 extension DrillKind {
     public static let triadCircle = DrillKind(
         id: "triadCircle", module: .triads, title: "Triad circle",
-        instructions: "Climb each key’s tonic triad up the string set and back, every voicing low to high, round the circle of fifths.",
+        instructions: "Climb each key’s tonic triad up the string set and back, every voicing low to high, round the circle of 4ths.",
         symbol: "arrow.triangle.2.circlepath", traits: [.hidesNote, .hasClimbs, .goesRoundTheCircle],
         rules: TriadCircleRules.self)
 }
 
-/// Triad circle: twelve climbs, one per key round the circle of fifths from the setup's key, each of the key's tonic
+/// Triad circle: twelve climbs, one per key round the circle of fourths from the setup's key, each of the key's tonic
 /// triad (major or minor, as the key) on one string set, through every voicing over the setup's frets by fret, up and
 /// back, as in Inversions. A voicing expects 10 s and fades at its shape's level (`VoicingFade`); level 0 is shown in
 /// full. No note times out; a skip moves on to the next note and leaves the circle not clean. The run ends with the
@@ -40,7 +40,7 @@ public struct TriadCircleRules: DrillRules {
 
     public init(setup: DrillSetup) {
         self.setup = setup
-        let keys = setup.chosenKey.circleOfFifths
+        let keys = setup.chosenKey.circleOfFourths
         self.keys = keys
         let fretboard = setup.fretboard
         let sets = fretboard.stringSets.filter(setup.options.stringSets.contains)

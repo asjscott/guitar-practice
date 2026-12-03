@@ -109,7 +109,7 @@ public struct DrillDisplay: Hashable, Sendable {
     /// The time through, in progression drills.
     public var progression: ProgressionProgress?
 
-    /// Where the circle of fifths has got to, in circle drills.
+    /// Where the circle of fourths has got to, in circle drills.
     public var circle: CircleProgress?
 
     /// Waiting for a typed name: what is typed so far replaces the headline.

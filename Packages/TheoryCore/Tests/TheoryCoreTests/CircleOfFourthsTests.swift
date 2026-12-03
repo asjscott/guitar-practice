@@ -1,34 +1,34 @@
 import Testing
 import TheoryCore
 
-@Suite("Circle of fifths")
-struct CircleOfFifthsTests {
+@Suite("Circle of fourths")
+struct CircleOfFourthsTests {
     private func names(_ keys: [Key]) -> String {
         keys.map(\.shortName).joined(separator: " ")
     }
 
     @Test func fromEMajor() {
-        #expect(names(Key.major(.e).circleOfFifths) == "E B F♯ D♭ A♭ E♭ B♭ F C G D A")
+        #expect(names(Key.major(.e).circleOfFourths) == "E A D G C F B♭ E♭ A♭ D♭ F♯ B")
     }
 
     @Test func fromCSharpMinor() {
-        #expect(names(Key.minor(.cSharp).circleOfFifths) == "C♯m G♯m D♯m B♭m Fm Cm Gm Dm Am Em Bm F♯m")
+        #expect(names(Key.minor(.cSharp).circleOfFourths) == "C♯m F♯m Bm Em Am Dm Gm Cm Fm B♭m D♯m G♯m")
     }
 
     @Test func fromCMajorIsTheGlossaryOrder() {
-        #expect(names(Key.major(.c).circleOfFifths) == "C G D A E B F♯ D♭ A♭ E♭ B♭ F")
+        #expect(names(Key.major(.c).circleOfFourths) == "C F B♭ E♭ A♭ D♭ F♯ B E A D G")
     }
 
     @Test func fromAMinor() {
-        #expect(names(Key.minor(.a).circleOfFifths) == "Am Em Bm F♯m C♯m G♯m D♯m B♭m Fm Cm Gm Dm")
+        #expect(names(Key.minor(.a).circleOfFourths) == "Am Dm Gm Cm Fm B♭m D♯m G♯m C♯m F♯m Bm Em")
     }
 
     /// From every one of the 24 app keys: the same circle, rotated to start there.
     @Test(arguments: Key.appMajorKeys + Key.appMinorKeys)
     func everyAppKeyStartsTheSameCircleAtItself(key: Key) {
-        let circle = key.circleOfFifths
+        let circle = key.circleOfFourths
         let reference = key.mode == .major
-            ? "C G D A E B F♯ D♭ A♭ E♭ B♭ F" : "Am Em Bm F♯m C♯m G♯m D♯m B♭m Fm Cm Gm Dm"
+            ? "C F B♭ E♭ A♭ D♭ F♯ B E A D G" : "Am Dm Gm Cm Fm B♭m D♯m G♯m C♯m F♯m Bm Em"
         let order = reference.split(separator: " ").map(String.init)
         let start = order.firstIndex(of: key.shortName)!
         #expect(circle.map(\.shortName) == Array(order[start...] + order[..<start]))

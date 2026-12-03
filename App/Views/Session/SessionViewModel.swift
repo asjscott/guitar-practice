@@ -205,10 +205,10 @@ final class SessionViewModel: MetronomePanelOwner {
             let progression = setup.options.progression?.name ?? ""
             switch block.kind {
             case .noteCircle:
-                let tonics = key.circleOfFifths.prefix(2).map { $0.tonic.description }
+                let tonics = key.circleOfFourths.prefix(2).map { $0.tonic.description }
                 return "Every \(tonics.joined(separator: ", then every ")), … frets 0–12"
             case .stringCircle:
-                let tonics = key.circleOfFifths.prefix(3).map { $0.tonic.description }
+                let tonics = key.circleOfFourths.prefix(3).map { $0.tonic.description }
                 return "\(tonics.joined(separator: ", ")), … along string 6, then each string to 1"
             case .scaleCircle:
                 return "\(key), \(position), round all 12 keys"
@@ -684,7 +684,7 @@ struct RailStep: Equatable {
 
     var kind: DrillKind
     var state: State
-    /// To come, what it does today; while current, where it has got to ("F♯ · 3 of 12", "1:12 left"); once done, how
+    /// To come, what it does today; while current, where it has got to ("D · 3 of 12", "1:12 left"); once done, how
     /// it went.
     var detail: String
 }

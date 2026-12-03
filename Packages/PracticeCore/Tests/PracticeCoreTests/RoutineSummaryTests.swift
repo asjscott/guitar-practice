@@ -130,7 +130,7 @@ struct ScaleCircleKeyTimeTests {
         let attempts = scaleCircle([1, 2, 0.5])
         let notes = (0..<3).map { pass in Double(attempts.filter { $0.group?.number == pass }.count) }
         let times = CircleKeyTime.times(in: attempts)
-        #expect(times.map(\.key.shortName) == ["E", "B", "F♯"])
+        #expect(times.map(\.key.shortName) == ["E", "A", "D"])
         #expect(times.map(\.time) == [s(notes[0]), s(2 * notes[1]), s(0.5 * notes[2])])
     }
 
@@ -230,7 +230,7 @@ struct RoutineSummaryFromSessionTests {
             while player.stage == .playing, player.drill?.prompt?.pass == pass { player.playRight(1) }
         }
         let keys = player.summary.scaleCircleKeys
-        #expect(keys.map(\.key.shortName) == ["G", "D", "A"])
+        #expect(keys.map(\.key.shortName) == ["G", "C", "F"])
         #expect(keys.allSatisfy { $0.time > .zero })
     }
 

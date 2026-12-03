@@ -58,7 +58,7 @@ struct ScaleCirclePassTests {
         var drill = circle()
         let positions = standard.scaleCirclePositions(from: try theme(), going: .up)
         #expect(finishPass(&drill) == standard.passOrder(of: positions[0], going: .up))
-        #expect(drill.display?.circle?.key == .major(.b))
+        #expect(drill.display?.circle?.key == .major(.a))
         #expect(finishPass(&drill) == standard.passOrder(of: positions[1], going: .down))
         #expect(finishPass(&drill) == standard.passOrder(of: positions[2], going: .up))
     }
@@ -70,7 +70,7 @@ struct ScaleCirclePassTests {
             keys.append(drill.display?.circle?.key.shortName ?? "–")
             finishPass(&drill)
         }
-        #expect(keys == ["E", "B", "F♯", "D♭", "A♭", "E♭", "B♭", "F", "C", "G", "D", "A"])
+        #expect(keys == ["E", "A", "D", "G", "C", "F", "B♭", "E♭", "A♭", "D♭", "F♯", "B"])
         #expect(drill.display?.circle?.result?.isClean == true)
         drill.handle(.tick(at: s(10_000)))
         #expect(!drill.isRunning)
@@ -81,10 +81,10 @@ struct ScaleCirclePassTests {
         #expect(drill.display?.headline == "E major")
         #expect(drill.display?.subline == "major · C shape · up ↑")
         #expect(drill.display?.circle?.placeText == "E · 1 of 12")
-        #expect(drill.display?.circle?.nextDetail == "G shape · down")
+        #expect(drill.display?.circle?.nextDetail == "E shape · down")
         finishPass(&drill)
-        #expect(drill.display?.headline == "B major")
-        #expect(drill.display?.subline == "major · G shape · down ↓")
+        #expect(drill.display?.headline == "A major")
+        #expect(drill.display?.subline == "major · E shape · down ↓")
     }
 
     @Test func aThemeStartsItFromItsKeyAndPosition() {
@@ -167,7 +167,7 @@ struct ScaleCircleAnswerTests {
         #expect(attempts[0].group == AttemptGroup(number: 0, size: first.count, place: 0, circle: 0))
         let down = try #require(passFacts(attempts[first.count]))
         #expect(down.direction == .down)
-        #expect(down.scale == Scale(.major, tonic: .b))
+        #expect(down.scale == Scale(.major, tonic: .a))
         #expect(attempts[first.count].group?.number == 1)
         #expect(attempts[first.count].group?.place == 0)
         #expect(attempts[first.count].group?.circle == 0)

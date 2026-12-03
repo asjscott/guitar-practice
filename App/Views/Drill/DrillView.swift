@@ -454,7 +454,7 @@ private struct DrillRunSummary: View {
                 list("Slowest", stats.slowest(3))
                 if !model.sweeps.isEmpty { lines("Sweeps", model.sweeps.suffix(6).map(\.summaryLine)) }
                 if let circle = model.circle {
-                    lines("Circle of fifths", [circle.summaryText + " · " + circle.comparison(with: model.circleBest)])
+                    lines("Circle of 4ths", [circle.summaryText + " · " + circle.comparison(with: model.circleBest)])
                 }
             }
         }
