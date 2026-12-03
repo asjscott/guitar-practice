@@ -47,6 +47,7 @@ extension Position.System {
         switch self {
         case .caged: "CAGED"
         case .threeNotesPerString: "3NPS"
+        case .book: "Book"
         }
     }
 }

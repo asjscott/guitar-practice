@@ -61,45 +61,4 @@ extension Fretboard {
         let skipped = skippedNotes(in: inWindow, of: extraNotes.union(pentatonic))
         return (inWindow, skipped.map { stretches(to: $0, from: inWindow, core: core) })
     }
-
-    /// The notes not played between the lowest and the highest of some locations, as MIDI numbers (relative frets can
-    /// be below the nut).
-    private func skippedNotes(in locations: [FretboardLocation], of notes: Set<PitchClass>) -> [Int] {
-        let played = Set(locations.map(midi))
-        guard let lowest = played.min(), let highest = played.max() else { return [] }
-        return (lowest...highest).filter { !played.contains($0) && notes.contains(PitchClass($0)) }
-    }
-
-    /// Where a skipped note can be played: in the window or as near it as it gets, the string whose notes then span the
-    /// fewest frets first (ties go to the lower string).
-    private func stretches(to note: Int, from locations: [FretboardLocation],
-                           core: [FretboardLocation]) -> [FretboardLocation] {
-        let options = strings.map { string -> (location: FretboardLocation, outside: Int, span: Int) in
-            let fret = note - tuning.openPitch(ofString: string).midi
-            let window = window(of: core, onString: string)
-            let onString = (locations.filter { $0.string == string } + [FretboardLocation(string: string, fret: fret)]).fretSpan
-            return (FretboardLocation(string: string, fret: fret),
-                    max(0, window.lowerBound - fret, fret - window.upperBound), onString.count)
-        }
-        let nearest = options.map(\.outside).min()
-        return options.filter { $0.outside == nearest }.sorted { $0.span < $1.span }.map(\.location)
-    }
-
-    private func midi(_ location: FretboardLocation) -> Int {
-        tuning.openPitch(ofString: location.string).midi + location.fret
-    }
-
-    /// The frets on a string where a shape's other scale notes are added: the fret window of
-    /// the pentatonic notes on every string above the lowest, which on the lowest string also
-    /// stretches to cover that string's own two notes.
-    ///
-    /// The lowest string is left out of the window so that an odd low string moves only its
-    /// own notes. In standard tuning strings 6 and 1 hold the same frets, so this is the whole
-    /// shape's window.
-    private func window(of core: [FretboardLocation], onString string: Int) -> ClosedRange<Int> {
-        let lowest = strings.lowerBound
-        let upper = core.filter { $0.string != lowest || strings.count == 1 }.map(\.fret)
-        let frets = string == lowest ? upper + core.filter { $0.string == lowest }.map(\.fret) : upper
-        return frets.min()!...frets.max()!
-    }
 }

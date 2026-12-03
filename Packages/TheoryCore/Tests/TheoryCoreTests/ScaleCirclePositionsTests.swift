@@ -103,7 +103,8 @@ struct ScaleCirclePositionsInvariantTests {
         let fretboard = Fretboard(tuning: preset.tuning, capo: capo)
         for key in [Key.major(.d), .minor(.fSharp)] {
             for kind in Scale.Kind.allCases where kind.mode == key.mode && !kind.isSevenNote {
-                for theme in fretboard.cagedPositions(of: Scale(kind, in: key)) { check(theme, on: fretboard) }
+                let scale = Scale(kind, in: key)
+                for theme in fretboard.cagedPositions(of: scale) + fretboard.positions(of: scale) { check(theme, on: fretboard) }
             }
         }
     }
@@ -125,7 +126,8 @@ struct ScaleCirclePositionsInvariantTests {
         if circle.map(\.scale.key) != theme.scale.key.circleOfFifths { problems.append("keys") }
         if !circle.allSatisfy({ $0.scale.kind == theme.scale.kind && $0.system == first.system }) { problems.append("scale") }
         if first.id.number != theme.id.number { problems.append("first position") }
-        if theme.frets.lowerBound > fretboard.capo + 2, first != theme { problems.append("moved") }
+        let movedDown = first.id.octave == theme.id.octave - 1
+        if theme.frets.lowerBound > fretboard.capo + 2, first != theme, !movedDown { problems.append("moved") }
         let range = first.frets
         for position in circle {
             let width = position.frets.count

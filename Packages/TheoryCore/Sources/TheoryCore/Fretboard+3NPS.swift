@@ -32,6 +32,7 @@ extension Fretboard {
         switch system {
         case .threeNotesPerString where scale.kind.isSevenNote: threeNPSPositions(of: scale)
         case .caged, .threeNotesPerString: cagedPositions(of: scale)
+        case .book: positions(of: scale)
         }
     }
 }

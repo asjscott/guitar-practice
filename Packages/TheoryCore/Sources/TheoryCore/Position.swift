@@ -12,13 +12,15 @@ public struct Position: Hashable, Sendable, Identifiable {
         case caged
         /// Seven 3NPS patterns per key, for seven-note scales only.
         case threeNotesPerString
+        /// The book's positions (ADR 0008): 7 for major and natural minor, 5 for pentatonic and blues.
+        case book
     }
 
     /// Which position this is, stable across keys, tunings and capo: the system, the CAGED shape or
     /// 3NPS pattern number, and which placement (0 = lowest, 1 = an octave higher).
     public struct ID: Hashable, Sendable, Codable {
         public let system: System
-        /// CAGED: 1–5 (E D C A G); 3NPS: 1–7.
+        /// CAGED: 1–5 (E D C A G); 3NPS: 1–7; book: 1–7 (seven-note scales) or 1–5.
         public let number: Int
         /// 0 = the lowest placement that fits; 1 = its octave-up copy.
         public let octave: Int
@@ -37,6 +39,8 @@ public struct Position: Hashable, Sendable, Identifiable {
                 return "\(shape.letter) shape"
             case .threeNotesPerString:
                 return "Pattern \(number)"
+            case .book:
+                return "Position \(number)"
             }
         }
     }
