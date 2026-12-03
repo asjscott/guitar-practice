@@ -72,7 +72,8 @@ struct LoggingTests {
         run.handle(.start(at: s(0)))
         run.handle(.skip(at: s(1)))
         #expect(run.attemptsToLog.map(\.group) == [nil])
-        #expect(run.attemptsToLog.map(\.facts) == [nil])
+        // A note drill's facts are its speed level.
+        #expect(run.attemptsToLog.map(\.facts) == [.speed(SpeedFacts(level: .first))])
     }
 
     @Test func anAttemptCarriesItsGroupAndFacts() {
@@ -85,7 +86,7 @@ struct LoggingTests {
         #expect(attempt != Attempt(prompt: prompt, outcome: .skipped))
     }
 
-    @Test func savedFadeStagesKeepTheirNames() {
+    @Test func savedFadeLevelsKeepTheirNames() {
         #expect(FadeStage.allCases.map(\.rawValue) == ["shown", "faded", "hidden"])
     }
 }

@@ -15,9 +15,9 @@ struct WrongAndTimeoutTests {
         #expect(drill.phase == .correct(FretboardLocation(string: 0, fret: 0)))
         #expect(drill.attempts == [Attempt(prompt: NotePrompt(pitchClass: PitchClass(4), string: 0,
                                                               target: FretboardLocation(string: 0, fret: 0)),
-                                           firstRight: false, responseTime: s(1.7),
-                                           wrongNotes: [PitchClass(7), PitchClass(5)],
-                                           location: FretboardLocation(string: 0, fret: 0))])
+                                           outcome: .answered, responseTime: s(1.7),
+                                           wrongAnswers: [.note(PitchClass(7)), .note(PitchClass(5))],
+                                           location: FretboardLocation(string: 0, fret: 0), facts: .speed(SpeedFacts(level: .first)))])
     }
 
     @Test func wrongOctaveIsWrong() {

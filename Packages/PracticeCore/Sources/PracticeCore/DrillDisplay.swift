@@ -18,6 +18,12 @@ public struct DrillMoment: Hashable, Sendable {
 
     /// The locations that answer the prompt.
     public let correctLocations: [FretboardLocation]
+
+    /// On the drill's clock.
+    public var now: Duration = .zero
+
+    /// When the prompt's timer started; nil until it has.
+    public var promptStart: Duration? = nil
 }
 
 /// What the target card and the neck show for a prompt, worked out here so it can be tested.
@@ -34,15 +40,18 @@ public struct DrillDisplay: Hashable, Sendable {
         public var isAnswer: Bool
         /// Drawn faintly.
         public var isFaint: Bool
+        /// From 1 (solid) down to 0 as it fades by time (`NoteFade`), label and all; never 0.
+        public var opacity: Double
         /// Ringed as the last note played.
         public var isLastPlayed: Bool
 
-        public init(location: FretboardLocation, label: String, isAnswer: Bool, isFaint: Bool = false,
+        public init(location: FretboardLocation, label: String, isAnswer: Bool, isFaint: Bool = false, opacity: Double = 1,
                     isLastPlayed: Bool = false) {
             self.location = location
             self.label = label
             self.isAnswer = isAnswer
             self.isFaint = isFaint
+            self.opacity = opacity
             self.isLastPlayed = isLastPlayed
         }
     }
@@ -85,6 +94,9 @@ public struct DrillDisplay: Hashable, Sendable {
 
     public var markers: [Marker]
 
+    /// Drawn faintly under the markers, where they leave room: the position in Stay in position and Free time.
+    public var backdrop: [Marker] = []
+
     /// A row under the feedback; empty in most drills.
     public var chips: [Chip] = []
 
@@ -97,8 +109,14 @@ public struct DrillDisplay: Hashable, Sendable {
     /// The time through, in progression drills.
     public var progression: ProgressionProgress?
 
+    /// Where the circle of fifths has got to, in circle drills.
+    public var circle: CircleProgress?
+
     /// Waiting for a typed name: what is typed so far replaces the headline.
     public var acceptsTypedName = false
+
+    /// A note drill's speed level and time limit: "Level 2 · 2.5 s a note".
+    public var speedText: String?
 
     init(headline: String, subline: String, feedback: String, result: Result, markers: [Marker]) {
         self.headline = headline
@@ -131,6 +149,17 @@ public struct DrillDisplay: Hashable, Sendable {
         case .waiting, .idle, .paused:
             result = .waiting
             feedback = moment.isHeld ? "Wait for the chime" : "Listening…"
+        }
+    }
+}
+
+extension Position {
+    /// The position's notes, faint, named in its scale, for a display's backdrop.
+    func backdrop(on fretboard: Fretboard) -> [DrillDisplay.Marker] {
+        locations.map { location in
+            let name = fretboard.name(at: location, in: scale)
+            return DrillDisplay.Marker(location: location, label: name.description, isAnswer: name == scale.tonic,
+                                       isFaint: true, opacity: 0.6)
         }
     }
 }

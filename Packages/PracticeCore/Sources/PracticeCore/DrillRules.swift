@@ -8,6 +8,9 @@ public protocol DrillRules: Sendable {
     /// With no right answer this long after the timer starts, the attempt times out. Default 10 s.
     static var timeout: Duration { get }
 
+    /// This run's time limit. Default: `timeout`; a note drill's, its speed level's.
+    var timeLimit: Duration { get }
+
     init(setup: DrillSetup)
 
     var setup: DrillSetup { get }
@@ -60,8 +63,11 @@ public protocol DrillRules: Sendable {
     /// H held or let go; pausing and stopping let go. Default: nothing.
     mutating func hint(isShown: Bool)
 
-    /// The fade stages reached, read again from the log, are set; nil in drills that don't fade. Default: nil.
-    var fadeStages: FadeStages? { get set }
+    /// The current prompt's timer starts, or is put off by its sounds or a hold, at `time`. Default: nothing.
+    mutating func timerStarted(at time: Duration)
+
+    /// The fade levels reached, read again from the log, are set; nil in drills that don't fade. Default: nil.
+    var fadeLevels: FadeLevels? { get set }
 
     /// What to show. Default: the note name over its string, wrong notes as "You played G".
     func display(of moment: DrillMoment) -> DrillDisplay
@@ -132,10 +138,15 @@ public enum DrillResumeRule: Hashable, Sendable {
 
 extension DrillRules {
     public static var timeout: Duration { .seconds(10) }
+    public var timeLimit: Duration {
+        Self.kind.hasSpeedLevels ? Self.kind.timeLimit(at: setup.speedLevels.level(of: Self.kind)) : Self.timeout
+    }
     public mutating func begin() {}
     public mutating func dealtWith(_ attempt: Attempt) {}
     public func group(for prompt: NotePrompt) -> AttemptGroup? { nil }
-    public func facts(for prompt: NotePrompt) -> AttemptFacts? { nil }
+    public func facts(for prompt: NotePrompt) -> AttemptFacts? {
+        Self.kind.hasSpeedLevels ? .speed(SpeedFacts(level: setup.speedLevels.level(of: Self.kind))) : nil
+    }
     public var nothingToPromptReason: String? { setup.nothingToPromptReason }
     public func sounds(for prompt: NotePrompt) -> [DrillTone] { [] }
     public func timerDelay(for prompt: NotePrompt) -> Duration { .zero }
@@ -145,6 +156,7 @@ extension DrillRules {
     public var isPartWay: Bool { false }
     public var isTimed: Bool { true }
     public mutating func hint(isShown: Bool) {}
-    public var fadeStages: FadeStages? { get { nil } set {} }
+    public mutating func timerStarted(at time: Duration) {}
+    public var fadeLevels: FadeLevels? { get { nil } set {} }
     public func display(of moment: DrillMoment) -> DrillDisplay { DrillDisplay(standard: moment, in: setup) }
 }

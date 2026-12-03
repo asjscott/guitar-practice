@@ -13,9 +13,12 @@ extension FretboardDiagram {
         self.fretWindow = fretWindow
         capo = fretboard.capo
         labelMode = .shown
-        markers = (display?.markers ?? []).map {
+        let shown = display?.markers ?? []
+        // The backdrop first, so the markers are drawn over it, and only where they leave room.
+        let covered = Set(shown.map(\.location))
+        markers = ((display?.backdrop ?? []).filter { !covered.contains($0.location) } + shown).map {
             Marker(location: $0.location, label: $0.label, role: $0.isAnswer ? .root : .tone, isFaint: $0.isFaint,
-                   isLastPlayed: $0.isLastPlayed)
+                   opacity: $0.opacity, isLastPlayed: $0.isLastPlayed)
         }
         highlightedStrings = display?.highlightedStrings ?? []
     }
@@ -66,7 +69,10 @@ struct DrillTarget: View {
                         .minimumScaleFactor(0.5)
                     Text(display.subline).font(.title2).foregroundStyle(.secondary)
                 }
-                DrillCountdownRing(countdown: countdown).frame(width: 64, height: 64)
+                VStack(spacing: 6) {
+                    DrillCountdownRing(countdown: countdown).frame(width: 64, height: 64)
+                    if let speed = display.speedText { Text(speed).font(.callout).foregroundStyle(.secondary) }
+                }
             }
             Label(display.feedback, systemImage: display.symbol)
                 .foregroundStyle(display.result.color)

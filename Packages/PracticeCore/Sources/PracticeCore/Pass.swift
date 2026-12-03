@@ -12,8 +12,8 @@ public struct PassSettings: Hashable, Sendable {
     public var holdsTempo = false
     public var ladder = TempoLadder()
     public var meter = Meter(.fourFour)
-    /// Nil follows the stage reached (`DrillSetup.fadeStages`).
-    public var fadeStage: FadeStage?
+    /// Nil follows the level reached (`DrillSetup.fadeLevels`).
+    public var fadeLevel: FadeLevel?
 
     public init() {}
 
@@ -60,11 +60,17 @@ public protocol PassRules: Sendable {
 
     /// Next to the headline. Default: the position's name.
     func subline(of pass: Pass) -> String
+
+    /// How long the pass should take, which its fade time is a share of. Default: a click per note.
+    func expectedTime(of pass: Pass, at settings: PassSettings) -> Duration
 }
 
 extension PassRules {
     public mutating func begin() {}
     public func subline(of pass: Pass) -> String { pass.position.name }
+    public func expectedTime(of pass: Pass, at settings: PassSettings) -> Duration {
+        Duration.seconds(60) / settings.tempo * pass.locations.count
+    }
 }
 
 extension DrillSetup {
@@ -88,7 +94,7 @@ extension DrillSetup {
     public var passPositions: [Position] {
         guard let theme else { return [position].compactMap { $0 } }
         guard let position = theme.position(on: fretboard) else { return [] }
-        return theme.key.mode.practisedScales.compactMap {
+        return (passScaleKinds ?? theme.key.mode.practisedScales).compactMap {
             fretboard.position(of: Scale($0, in: theme.key), nearest: position)
         }
     }
@@ -104,6 +110,14 @@ extension DrillSetup {
 }
 
 extension Key.Mode {
+    /// The mode's pentatonic scale.
+    public var pentatonic: Scale.Kind {
+        switch self {
+        case .major: .majorPentatonic
+        case .minor: .minorPentatonic
+        }
+    }
+
     /// The scales a session goes through, in order.
     fileprivate var practisedScales: [Scale.Kind] {
         switch self {

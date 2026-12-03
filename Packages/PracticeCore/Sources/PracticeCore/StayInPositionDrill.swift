@@ -12,6 +12,7 @@ extension DrillKind {
 /// accepted, and the one drawn.
 public enum StayInPositionRules: ProgressionRules {
     public static var kind: DrillKind { .stayInPosition }
+    public static var showsPosition: Bool { true }
 
     public static func expected(for turn: ChordTurn) -> ExpectedVoicings? {
         guard !turn.voicings.isEmpty else { return nil }
