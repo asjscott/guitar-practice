@@ -1,5 +1,7 @@
 # CAGED shapes are generated for any tuning, named CAGED only where it means something
 
+Superseded by ADR 0008: the book's positions replace CAGED shapes and 3NPS patterns.
+
 CAGED comes from open-chord shapes in standard tuning, but the app must work in any tuning (Drop D, DADGAD, Open G, …). We generate the five CAGED shapes for every tuning with one algorithm derived from where the roots fall, rather than from hard-coded fret tables. The C A G E D names are shown only when the tuning has standard string-to-string intervals (standard, E♭ standard, and Drop D with the low string adjusted); in other tunings the same five shapes are called Position 1–5.
 
 ## Considered Options

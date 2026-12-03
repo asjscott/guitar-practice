@@ -59,16 +59,8 @@ _Avoid_: Triad shape, grip
 ## Shapes
 
 **Position**:
-A playable region of the neck holding one scale in one key. Every position is either a CAGED shape or a 3NPS pattern.
-_Avoid_: Box, shape (as a general term), pattern (as a general term)
-
-**CAGED shape**:
-One of five positions per key that tile the neck, named C, A, G, E and D when the tuning has standard string-to-string intervals and Position 1–5 otherwise. Used for every scale.
-_Avoid_: CAGED box, CAGED form
-
-**3NPS pattern**:
-One of seven positions per key with exactly three scale notes on each string. Exists only for seven-note scales (major, natural minor).
-_Avoid_: 3NPS shape, three-note box
+A playable region of the neck holding one scale in one key, as the course book draws it: seven for major and natural minor, five for major pentatonic, minor pentatonic and blues. Position *n* starts on the scale's *n*-th degree on string 6, counted from the scale's own tonic (A minor pentatonic Position 1 is the box at fret 5). Called "Position *n*" in every tuning.
+_Avoid_: Box, shape, pattern, CAGED shape, 3NPS pattern (the old systems it replaced)
 
 ## Listening
 
