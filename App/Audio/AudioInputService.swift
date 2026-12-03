@@ -138,7 +138,9 @@ final class AudioInputService {
     // MARK: - Input unit lifecycle
 
     private func refreshDevices() {
-        let listed = CoreAudioDevices.inputDevices()
+        var listed = CoreAudioDevices.inputDevices()
+        // Snapshots render the same on a Mac with no input (a Mac mini without its interface): a stand-in microphone.
+        if isInert, listed.isEmpty { listed = [AudioInputDevice(uid: "snapshot", name: "Microphone", channelCount: 1)] }
         if listed != devices { devices = listed }
     }
 
