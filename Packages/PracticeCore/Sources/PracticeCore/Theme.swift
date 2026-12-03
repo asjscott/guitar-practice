@@ -22,6 +22,24 @@ public struct Theme: Hashable, Sendable {
     public func position(on fretboard: Fretboard) -> Position? {
         fretboard.positions(of: key.scale).first { $0.id == position }
     }
+
+    /// The same theme with a position.
+    init(_ theme: PositionlessTheme, position: Position.ID) {
+        self.init(key: theme.key, position: position, stringSet: theme.stringSet, progression: theme.progression)
+    }
+}
+
+/// A theme saved before Phase 4c whose position no book position has: its key, string set and progression.
+public struct PositionlessTheme: Hashable, Sendable {
+    public let key: Key
+    public let stringSet: StringSet?
+    public let progression: Progression?
+
+    public init(key: Key, stringSet: StringSet? = nil, progression: Progression? = nil) {
+        self.key = key
+        self.stringSet = stringSet
+        self.progression = progression
+    }
 }
 
 extension DrillSetup {
@@ -43,24 +61,19 @@ extension DrillSetup {
 public struct PastTheme: Hashable, Sendable {
     /// The day it started, "2026-07-25".
     public let day: String
-    /// Nil for a session without a theme: its day still counts as one.
-    public let theme: Theme?
-    /// What the picker counts: the theme's, or a theme with no position's.
+    /// What the picker counts of its theme. Nil for a session without a theme: its day still counts as one.
     fileprivate let recent: Recent?
 
     public init(day: String, theme: Theme?) {
         self.day = day
-        self.theme = theme
         recent = theme.map { Recent(key: $0.key, position: $0.position, stringSet: $0.stringSet,
                                     progression: $0.progression) }
     }
 
-    /// A theme whose position is none of today's (one from before Phase 4c with no book position): its key, string
-    /// set and progression count, but no position does.
-    public init(day: String, key: Key, stringSet: StringSet? = nil, progression: Progression? = nil) {
+    /// A theme with no position: its key, string set and progression count, but no position does.
+    public init(day: String, theme: PositionlessTheme) {
         self.day = day
-        theme = nil
-        recent = Recent(key: key, position: nil, stringSet: stringSet, progression: progression)
+        recent = Recent(key: theme.key, position: nil, stringSet: theme.stringSet, progression: theme.progression)
     }
 
     fileprivate struct Recent: Hashable, Sendable {
@@ -121,14 +134,12 @@ public struct ThemePicker: Sendable {
         return kept
     }
 
-    /// A saved theme with no position (one from before Phase 4c with no book position) for the neck as it is now: the
-    /// same key, with a position picked, and a string set and a progression picked again where the old one won't do.
-    public func keepingKey(_ key: Key, stringSet: StringSet?, progression: Progression?, on fretboard: Fretboard)
-        -> Theme {
+    /// A saved theme with no position for the neck as it is now: the same key, with a position picked, and a string
+    /// set and a progression picked again where the old one won't do.
+    public func keepingKey(of theme: PositionlessTheme, on fretboard: Fretboard) -> Theme {
         // No position fits the neck: there is none to show.
-        let position = pickPosition(in: key, on: fretboard) ?? Position.ID(number: 1)
-        return keepingKey(of: Theme(key: key, position: position, stringSet: stringSet, progression: progression),
-                          on: fretboard)
+        let position = pickPosition(in: theme.key, on: fretboard) ?? Position.ID(number: 1)
+        return keepingKey(of: Theme(theme, position: position), on: fretboard)
     }
 
     /// Of the key's mode, with every chord in the position, in the library's order. Empty where none fits.

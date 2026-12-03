@@ -23,8 +23,7 @@ extension AttemptLog {
         let theme: Theme
         switch saved.first?.saved {
         case .theme(let old): theme = picker.keepingKey(of: old, on: fretboard)
-        case .noPosition(let key, let stringSet, let progression):
-            theme = picker.keepingKey(key, stringSet: stringSet, progression: progression, on: fretboard)
+        case .noPosition(let old): theme = picker.keepingKey(of: old, on: fretboard)
         case nil: theme = picker.theme(on: fretboard)
         }
         if theme != old {

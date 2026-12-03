@@ -867,7 +867,7 @@ enum LogCheck {
         for record in records {
             let saved = switch record.saved {
             case .theme(let theme): "\(theme.key) \(theme.position.name) octave \(theme.position.octave)"
-            case .noPosition(let key, _, _): "\(key) no position"
+            case .noPosition(let theme): "\(theme.key) no position"
             case nil: "unusable"
             }
             print("theme \(record.day) \(record.positionSystem) \(record.positionNumber) → \(saved)")

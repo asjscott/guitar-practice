@@ -60,7 +60,7 @@ struct ThemePickerTests {
 
     /// An old theme whose position has no book position (spec #76): its key is recent, but no position is.
     @Test func aDayWhoseThemeHasNoPositionCountsItsKeyOnly() {
-        let history = [PastTheme(day: "2026-09-29", key: .major(.g), stringSet: .dGB), past(28, .major(.c), 1)]
+        let history = [PastTheme(day: "2026-09-29", theme: PositionlessTheme(key: .major(.g), stringSet: .dGB)), past(28, .major(.c), 1)]
         let picked = themes(history)
         #expect(!picked.contains { $0.key == .major(.g) || $0.key == .major(.c) })
         #expect(!picked.contains { $0.position == id(1) })
@@ -102,14 +102,15 @@ struct ThemeRepickTests {
     /// A saved theme whose old position has no book position (spec #76) gets one picked, as when the position is gone.
     @Test func aThemeWithNoPositionKeepsItsKeyAndStringSet() {
         for seed in UInt64(0)..<50 {
-            let kept = picker(seed: seed).keepingKey(.minor(.e), stringSet: .dGB, progression: nil, on: standard)
+            let old = PositionlessTheme(key: .minor(.e), stringSet: .dGB)
+            let kept = picker(seed: seed).keepingKey(of: old, on: standard)
             #expect(kept.key == .minor(.e) && kept.stringSet == .dGB)
             #expect(kept.position(on: standard) != nil)
-            #expect(kept == picker(seed: seed).keepingKey(.minor(.e), stringSet: .dGB, progression: nil, on: standard))
+            #expect(kept == picker(seed: seed).keepingKey(of: old, on: standard))
         }
         let history = [past(29, .major(.c), 1), past(28, .major(.g), 2)]
         let picked = (UInt64(0)..<50).map {
-            picker(seed: $0, history: history).keepingKey(.minor(.e), stringSet: nil, progression: nil, on: standard)
+            picker(seed: $0, history: history).keepingKey(of: PositionlessTheme(key: .minor(.e)), on: standard)
         }
         #expect(!picked.contains { [id(1), id(2)].contains($0.position) })
     }
