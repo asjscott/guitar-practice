@@ -71,7 +71,8 @@ struct ScaleCirclePositionsStandardTests {
 @Suite("Scale circle positions in any tuning")
 struct ScaleCirclePositionsInvariantTests {
     /// The probe's setups (#64).
-    static let setups: [(TuningPreset, Int)] = [(.standard, 0), (.dropD, 0), (.dadgad, 0), (.openG, 0), (.standard, 5)]
+    static let setups: [(TuningPreset, Int)] = [(.standard, 0), (.dropD, 0), (.dadgad, 0), (.openG, 0), (.openD, 0),
+                                                    (.standard, 5)]
 
     /// Every key's scale (the session's), every position: twelve distinct keys in circle order, each holding its root
     /// inside the range, each within the range's frets give or take its own width.

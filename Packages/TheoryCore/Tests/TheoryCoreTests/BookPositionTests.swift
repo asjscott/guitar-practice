@@ -32,7 +32,7 @@ struct BookPositionGoldenTests {
         #expect(try frets(of: Scale(.major, tonic: .c), position: number, lowest: lowest) == expected)
     }
 
-    /// A natural minor, Positions 1–7: the same shapes as C major's, numbered from A (Position 1 is C major's 6).
+    /// A natural minor, Positions 1–7: the same notes as C major's positions, numbered from A (Position 1 is C major's 6).
     static let aMinorFrets: [(Int, [[Int]])] = [
         (1, [[5, 7, 8], [5, 7, 8], [5, 7, 9], [5, 7], [5, 6, 8], [5, 7, 8]]),
         (2, [[7, 8, 10], [7, 8, 10], [7, 9, 10], [7, 9, 10], [8, 10], [7, 8, 10]]),
@@ -49,7 +49,7 @@ struct BookPositionGoldenTests {
         #expect(try frets(of: Scale(.naturalMinor, tonic: .a), position: number, lowest: lowest) == expected)
     }
 
-    /// A minor pentatonic, Positions 1–5: Position 1 is the box at fret 5.
+    /// A minor pentatonic, Positions 1–5: Position 1 is at frets 5–8.
     static let aMinorPentatonicFrets: [(Int, [[Int]])] = [
         (1, [[5, 8], [5, 7], [5, 7], [5, 7], [5, 8], [5, 8]]),
         (2, [[8, 10], [7, 10], [7, 10], [7, 9], [8, 10], [8, 10]]),
@@ -64,7 +64,7 @@ struct BookPositionGoldenTests {
         #expect(try frets(of: Scale(.minorPentatonic, tonic: .a), position: number, lowest: lowest) == expected)
     }
 
-    /// C major pentatonic, Positions 1–5: the same boxes, numbered from C (Position 1 is A minor pentatonic's 2).
+    /// C major pentatonic, Positions 1–5: the same notes as A minor pentatonic's positions, numbered from C (Position 1 is A minor pentatonic's 2).
     static let cMajorPentatonicFrets: [(Int, [[Int]])] = [
         (1, [[8, 10], [7, 10], [7, 10], [7, 9], [8, 10], [8, 10]]),
         (2, [[10, 12], [10, 12], [10, 12], [9, 12], [10, 13], [10, 12]]),
@@ -79,7 +79,7 @@ struct BookPositionGoldenTests {
         #expect(try frets(of: Scale(.majorPentatonic, tonic: .c), position: number, lowest: lowest) == expected)
     }
 
-    /// A blues, Positions 1–5: the minor pentatonic boxes and a ♭5 one fret above every 4th, on the 4th's string. As
+    /// A blues, Positions 1–5: the minor pentatonic positions and a ♭5 one fret above every 4th, on the 4th's string. As
     /// decided (#76), two ♭5s more than the book: Position 3 on string 4 at fret 13, Position 5 on string 5 at fret 18.
     static let aBluesFrets: [(Int, [[Int]])] = [
         (1, [[5, 8], [5, 6, 7], [5, 7], [5, 7, 8], [5, 8], [5, 8]]),

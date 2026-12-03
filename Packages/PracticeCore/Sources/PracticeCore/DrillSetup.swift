@@ -178,11 +178,7 @@ extension DrillSetup {
     /// the neck.
     public var progressionPosition: Position? {
         if let theme { return theme.position(on: fretboard) }
-        let id = options.position
-        let positions = fretboard.positions(of: chosenKey.scale)
-        return positions.first { $0.id == id }
-            ?? positions.first { $0.number == id.number && $0.octave == 0 }
-            ?? positions.first { $0.number == 1 && $0.octave == 0 }
+        return fretboard.position(options.position, of: chosenKey.scale)
     }
 
     /// Progressions only: why a run would have nothing to ask; nil when every chord has a voicing in the position.

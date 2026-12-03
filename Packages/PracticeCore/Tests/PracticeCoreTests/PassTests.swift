@@ -122,8 +122,8 @@ struct UpAndDownTests {
         // This octave up doesn't fit.
         #expect(position { $0.position = .init(number: 5, octave: 1); $0.key = .minor(.e) }
             == .init(number: 5))
-        // Pentatonics have five positions.
-        #expect(position { $0.position = .init(number: 6) } == .init(number: 1))
+        // Pentatonics have five positions: A natural minor Position 7 (frets 3–7) is nearest Position 5 (frets 2–5).
+        #expect(position { $0.position = .init(number: 7) } == .init(number: 5))
     }
 
     @Test func aPositionThatDoesntFitTheNeckSaysSo() {

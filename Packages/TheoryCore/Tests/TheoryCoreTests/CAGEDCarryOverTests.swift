@@ -2,10 +2,10 @@ import Testing
 import TheoryCore
 
 /// The positions logged before Phase 4c as CAGED shapes (1–5: E D C A G), read as the book's positions with the same
-/// shape: spec #76's table, ADR 0008.
+/// notes: spec #76's table, ADR 0008.
 @Suite("CAGED shapes carried over")
 struct CAGEDCarryOverTests {
-    // (scale, E, D, C, A, G) → the book's position number, or nil where no position has the shape.
+    // (scale, E, D, C, A, G) → the book's position number, or nil where no position has its notes.
     static let table: [(Scale.Kind, [Int?])] = [
         (.major, [7, nil, 3, nil, nil]),
         (.naturalMinor, [2, nil, 5, nil, nil]),
@@ -37,9 +37,9 @@ struct CAGEDCarryOverTests {
         let position = fretboard.positions(of: Scale(.major, tonic: .c))
             .first { $0.id == Position.ID(cagedShape: 1, octave: 0, of: .major) }
         #expect(position?.frets == 7...10)
-        // A minor pentatonic's old G shape is the box at fret 5, the book's Position 1.
-        let box = fretboard.positions(of: Scale(.minorPentatonic, tonic: .a))
+        // A minor pentatonic's old G shape is at frets 5–8, the book's Position 1.
+        let positionOne = fretboard.positions(of: Scale(.minorPentatonic, tonic: .a))
             .first { $0.id == Position.ID(cagedShape: 5, octave: 0, of: .minorPentatonic) }
-        #expect(box?.frets == 5...8)
+        #expect(positionOne?.frets == 5...8)
     }
 }

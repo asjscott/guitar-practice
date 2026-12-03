@@ -13,9 +13,9 @@ extension Fretboard {
     public func positions(of scale: Scale) -> [Position] {
         // A dropped low string plays the standard position's string-6 pitches: the position is built on the undropped
         // neck, then string 6 moves up by the drop (Drop D: 2 frets).
-        let shapeBoard = Fretboard(tuning: tuning.undroppingLowString ?? tuning)
+        let undropped = Fretboard(tuning: tuning.undroppingLowString ?? tuning)
         let low = strings.lowerBound
-        let drop = (shapeBoard.tuning.openPitch(ofString: low) - tuning.openPitch(ofString: low)).semitones
+        let drop = (undropped.tuning.openPitch(ofString: low) - tuning.openPitch(ofString: low)).semitones
         func moved(_ location: FretboardLocation) -> FretboardLocation {
             location.string == low ? FretboardLocation(string: low, fret: location.fret + drop) : location
         }
@@ -23,8 +23,8 @@ extension Fretboard {
         let numbers = scale.kind.positionNumbers
         return numbers.flatMap { number -> [Position] in
             let relative = scale.kind.isSevenNote
-                ? (locations: shapeBoard.sevenNoteWalk(scale.pitchClasses, from: number - 1), stretches: [])
-                : shapeBoard.pentatonicWalk(pentatonic(of: scale), from: number - 1)
+                ? (locations: undropped.sevenNoteWalk(scale.pitchClasses, from: number - 1), stretches: [])
+                : undropped.pentatonicWalk(pentatonic(of: scale), from: number - 1)
             return placements(of: relative.locations.map(moved), choices: relative.stretches.map { $0.map(moved) })
                 .compactMap { scale.kind == .blues ? withFlatFifths($0, of: scale) : $0 }
                 .enumerated().map { octave, locations in
@@ -55,7 +55,7 @@ extension Fretboard {
         -> (locations: [FretboardLocation], stretches: [[FretboardLocation]]) {
         let core = walk(notes, from: start, notesPerString: 2)
         let skipped = skippedNotes(in: core, of: Set(notes))
-        return (core, skipped.map { stretches(to: $0, from: core, core: core) })
+        return (core, skipped.map { stretches(to: $0, core: core) })
     }
 
     /// A seven-note position in relative frets, from `notes[start]` on string 6. The window is that note's fret *f* to

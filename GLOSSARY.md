@@ -59,7 +59,7 @@ _Avoid_: Triad shape, grip
 ## Shapes
 
 **Position**:
-A playable region of the neck holding one scale in one key, as the course book draws it: seven for major and natural minor, five for major pentatonic, minor pentatonic and blues. Position *n* starts on the scale's *n*-th degree on string 6, counted from the scale's own tonic (A minor pentatonic Position 1 is the box at fret 5). Called "Position *n*" in every tuning.
+A playable region of the neck holding one scale in one key, as the course book draws it: seven for major and natural minor, five for major pentatonic, minor pentatonic and blues. Position *n* starts on the scale's *n*-th degree on string 6, counted from the scale's own tonic (A minor pentatonic Position 1 is at frets 5–8). Called "Position *n*" in every tuning.
 _Avoid_: Box, shape, pattern, CAGED shape, 3NPS pattern (the old systems it replaced)
 
 ## Listening

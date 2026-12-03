@@ -19,12 +19,11 @@ extension ExplorerViewModel {
     /// The position shown, or nil for the whole neck. When the chosen placement no longer fits
     /// (for example its octave-up copy after a key change), falls back to the same position's
     /// lowest placement. When the scale has no position of that number (Position 6 of a pentatonic
-    /// scale), falls back to Position 1, then to the whole neck. The choice itself is kept, so
-    /// returning to a seven-note scale restores it.
+    /// scale), falls back to the nearest; when it doesn't fit the neck, to the whole neck. The choice
+    /// itself is kept, so returning to a seven-note scale restores it.
     var position: Position? {
         guard case .position(let id) = positionChoice else { return nil }
-        let number = scale.kind.positionNumbers.contains(id.number) ? id.number : 1
-        return positions.first { $0.id == id } ?? positions.first { $0.number == number && $0.octave == 0 }
+        return fretboard.position(id, of: scale)
     }
 
     /// The picker's selection: always one of `positionOptions`.

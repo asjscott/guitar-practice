@@ -70,12 +70,11 @@ extension Fretboard {
 
     /// Where a skipped note can be played: in the window or as near it as it gets, the string whose notes then span the
     /// fewest frets first (ties go to the lower string).
-    func stretches(to note: Int, from locations: [FretboardLocation],
-                   core: [FretboardLocation]) -> [FretboardLocation] {
+    func stretches(to note: Int, core: [FretboardLocation]) -> [FretboardLocation] {
         let options = strings.map { string -> (location: FretboardLocation, outside: Int, span: Int) in
             let fret = note - tuning.openPitch(ofString: string).midi
             let window = window(of: core, onString: string)
-            let onString = (locations.filter { $0.string == string } + [FretboardLocation(string: string, fret: fret)]).fretSpan
+            let onString = (core.filter { $0.string == string } + [FretboardLocation(string: string, fret: fret)]).fretSpan
             return (FretboardLocation(string: string, fret: fret),
                     max(0, window.lowerBound - fret, fret - window.upperBound), onString.count)
         }
@@ -108,6 +107,22 @@ extension Fretboard {
     public func position(of scale: Scale, nearest position: Position) -> Position? {
         // They come up the neck, and the first of equals is kept.
         positions(of: scale).min { $0.distance(from: position) < $1.distance(from: position) }
+    }
+}
+
+extension Fretboard {
+    /// A chosen position of a scale: that placement, else the same position's lowest. Where the scale has no position
+    /// of that number (Position 6 of a pentatonic scale, chosen in a seven-note one), the position nearest the
+    /// seven-note scale's of that number on the same tonic (major for the major side, natural minor for the minor
+    /// side). Nil when the scale has that position but it doesn't fit the neck.
+    public func position(_ id: Position.ID, of scale: Scale) -> Position? {
+        let positions = positions(of: scale)
+        func chosen(_ id: Position.ID, in positions: [Position]) -> Position? {
+            positions.first { $0.id == id } ?? positions.first { $0.number == id.number && $0.octave == 0 }
+        }
+        guard !scale.kind.isSevenNote, id.number > 5 else { return chosen(id, in: positions) }
+        let sevenNote = Scale(scale.kind.isMinor ? .naturalMinor : .major, tonic: scale.tonic)
+        return chosen(id, in: self.positions(of: sevenNote)).flatMap { position(of: scale, nearest: $0) }
     }
 }
 

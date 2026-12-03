@@ -28,7 +28,6 @@ final class DrillViewModel: MetronomePanelOwner {
         didSet { if capo != oldValue { stop() } }
     }
 
-
     /// The drill to practise. The view locks it during a run.
     var kind = DrillKind.all[0] {
         didSet {
