@@ -100,7 +100,7 @@ struct TriadCircleRangeTests {
 
     @Test func aThemesStringSet() {
         var setup = DrillSetup(fretboard: Fretboard(tuning: .standard), seed: 1)
-        setup.follow(Theme(key: .major(.e), position: .init(system: .caged, number: 1), stringSet: .dGB))
+        setup.follow(Theme(key: .major(.e), position: .init(number: 1), stringSet: .dGB))
         var drill = DrillKind.triadCircle.makeDrill(setup)
         drill.handle(.start(at: s(0)))
         #expect(triadAsked(drill) == "E major")

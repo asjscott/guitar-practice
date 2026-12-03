@@ -20,7 +20,7 @@ public struct Theme: Hashable, Sendable {
 
     /// The position as it is on a neck; nil when it isn't there.
     public func position(on fretboard: Fretboard) -> Position? {
-        fretboard.positions(of: key.scale, system: position.system).first { $0.id == position }
+        fretboard.positions(of: key.scale).first { $0.id == position }
     }
 }
 
@@ -72,15 +72,15 @@ public struct ThemePicker: Sendable {
             .map { $0.value.compactMap(\.theme) }
     }
 
-    /// The day's theme on a neck. Its position is the lowest placement of a shape or pattern of the key's own scale.
+    /// The day's theme on a neck. Its position is the lowest placement of one of the key's scale's positions.
     /// A reroll gives what it replaces, so that the string set and the progression are others if there are any.
-    public func theme(on fretboard: Fretboard, system: Position.System, replacing old: Theme? = nil) -> Theme {
+    public func theme(on fretboard: Fretboard, replacing old: Theme? = nil) -> Theme {
         let recent = Set(recentDays.prefix(Self.keyDays).joined().map(\.key))
         var random = SplitMix64(seed: seed)
         let keys = random.shuffled(Key.appMajorKeys + Key.appMinorKeys).filter { !recent.contains($0) }
         let key = keys[rerolls % keys.count]
         // No position fits the neck: there is none to show.
-        let position = pickPosition(in: key, on: fretboard, system: system) ?? Position.ID(system: system, number: 1)
+        let position = pickPosition(in: key, on: fretboard) ?? Position.ID(number: 1)
         return Theme(key: key, position: position,
                      stringSet: pickStringSet(in: key, on: fretboard, replacing: old?.stringSet),
                      progression: pickProgression(in: key, at: position, on: fretboard, replacing: old?.progression))
@@ -88,10 +88,10 @@ public struct ThemePicker: Sendable {
 
     /// A saved theme for the neck as it is now: the same key, with a position, a string set and a progression picked
     /// again where the old one won't do, or there is none yet.
-    public func keepingKey(of theme: Theme, on fretboard: Fretboard, system: Position.System) -> Theme {
+    public func keepingKey(of theme: Theme, on fretboard: Fretboard) -> Theme {
         var kept = theme
-        if theme.position.system != system || theme.position(on: fretboard) == nil {
-            kept.position = pickPosition(in: theme.key, on: fretboard, system: system) ?? theme.position
+        if theme.position(on: fretboard) == nil {
+            kept.position = pickPosition(in: theme.key, on: fretboard) ?? theme.position
         }
         let keepsSet = theme.stringSet.map(stringSets(for: theme.key, on: fretboard).contains) ?? false
         if !keepsSet { kept.stringSet = pickStringSet(in: theme.key, on: fretboard) }
@@ -151,8 +151,8 @@ public struct ThemePicker: Sendable {
     }
 
     /// Recent ones are left out, unless no others exist; then the longest ago come back first.
-    private func pickPosition(in key: Key, on fretboard: Fretboard, system: Position.System) -> Position.ID? {
-        let existing = fretboard.positions(of: key.scale, system: system).map(\.id).filter { $0.octave == 0 }
+    private func pickPosition(in key: Key, on fretboard: Fretboard) -> Position.ID? {
+        let existing = fretboard.positions(of: key.scale).map(\.id).filter { $0.octave == 0 }
             .sorted { $0.number < $1.number }
         var random = SplitMix64(seed: seed)
         let shuffled = random.shuffled(existing)

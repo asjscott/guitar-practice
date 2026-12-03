@@ -67,7 +67,7 @@ struct RecordedClipTests {
         }
     }
 
-    /// C major, CAGED E shape (B2 to D5 and back), one note per click at 120 BPM with the click in headphones, every note
+    /// C major, Position 7 (B2 to D5 and back), one note per click at 120 BPM with the click in headphones, every note
     /// picked: each is heard once, at the right pitch. The top note is in both clips.
     @Test("A picked scale is heard note by note", arguments: [
         ("scale-up", [47, 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74],

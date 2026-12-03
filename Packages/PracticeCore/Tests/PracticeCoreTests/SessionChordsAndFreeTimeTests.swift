@@ -2,10 +2,10 @@ import Testing
 import TheoryCore
 import PracticeCore
 
-/// I–V–vi–IV in G, in G major's E shape, at 60 BPM, as a theme.
+/// I–V–vi–IV in G, in G major Position 7, at 60 BPM, as a theme.
 private func themed() -> DrillSetup {
     var setup = DrillSetup(fretboard: Fretboard(tuning: .standard), seed: 1)
-    setup.follow(Theme(key: .major(.g), position: .init(system: .caged, number: CAGEDShape.e.number), stringSet: .dGB,
+    setup.follow(Theme(key: .major(.g), position: .init(number: 7), stringSet: .dGB,
                        progression: Progression.named("I–V–vi–IV")!))
     setup.options.backing = BackingSettings(tempo: 60)
     return setup

@@ -4,7 +4,7 @@ import TheoryCore
 
 @Suite("Chord summary")
 struct ChordSummaryTests {
-    /// Plays the drawn path of I–V–vi–IV in G, E shape, 60 BPM, `timesThrough` times, with D wrong in the 5th.
+    /// Plays the drawn path of I–V–vi–IV in G, Position 7, 60 BPM, `timesThrough` times, with D wrong in the 5th.
     private func run(timesThrough: Int) -> [Attempt] {
         var options = DrillOptions()
         options.key = .major(.g)

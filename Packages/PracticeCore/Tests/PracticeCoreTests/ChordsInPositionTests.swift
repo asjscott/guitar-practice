@@ -2,7 +2,7 @@ import Testing
 import PracticeCore
 import TheoryCore
 
-/// I–V–vi–IV in G, in the E shape, as in `ProgressionRun`. Chords in position has no clock of its own, so each chord
+/// I–V–vi–IV in G, in Position 7, as in `ProgressionRun`. Chords in position has no clock of its own, so each chord
 /// here is played 2 s after the one before, and a tick moves it on.
 extension ProgressionRun {
     /// The chord's voicing with these frets, its notes 0.3 s apart from `time`, then a tick once it has moved on.
@@ -178,7 +178,7 @@ struct ChordsInPositionTests {
         let markers = try #require(run.drill.display?.markers)
         #expect(markers.filter(\.isAnswer).map(\.opacity) == [1])
         #expect(markers.filter { !$0.isAnswer }.map(\.opacity) == [0.5, 0.5])
-        #expect(run.drill.display?.subline == "I · E shape · 1st time through · Level 1")
+        #expect(run.drill.display?.subline == "I · Position 7 · 1st time through · Level 1")
         run.tick(9)
         #expect(run.drill.display?.markers.count == 1)
     }

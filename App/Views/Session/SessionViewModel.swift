@@ -7,14 +7,14 @@ import TheoryCore
 /// A theme, as shown.
 struct SessionTheme: Equatable {
     let theme: Theme
-    /// "CAGED A shape"; nil when no position fits the neck.
+    /// "Position 6"; nil when no position fits the neck.
     let positionName: String?
     /// The position on a whole neck; nil when no position fits it.
     let neck: FretboardDiagram?
 
     var key: Key { theme.key }
 
-    /// "CAGED A shape · D-G-B".
+    /// "Position 6 · D-G-B".
     var detailText: String { [positionName, theme.stringSet?.name].compactMap { $0 }.joined(separator: " · ") }
 
     /// The progression and its chords in the key, "I–V–vi–IV: G D Em C"; nil without one.
@@ -22,7 +22,7 @@ struct SessionTheme: Equatable {
         theme.progression.map { "\($0.name): \($0.chords(in: key).map(\.shortName).joined(separator: " "))" }
     }
 
-    /// "B♭ major · CAGED A shape · D-G-B · I–V–vi–IV".
+    /// "B♭ major · Position 6 · D-G-B · I–V–vi–IV".
     var text: String {
         [key.description, detailText, theme.progression?.name ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
     }
@@ -30,7 +30,7 @@ struct SessionTheme: Equatable {
     init(_ theme: Theme, on fretboard: Fretboard) {
         self.theme = theme
         let position = theme.position(on: fretboard)
-        positionName = position.map { "\($0.system.settingsName) \($0.name)" }
+        positionName = position?.name
         neck = position.map { FretboardDiagram($0, in: theme.key, on: fretboard) }
     }
 }
@@ -59,8 +59,6 @@ final class SessionViewModel: MetronomePanelOwner {
     /// The tuning and capo in Settings, for the next session. One that is going keeps its own.
     var tuning: Tuning = .standard
     var capo = 0
-
-    var positionSystem = InstrumentSettings.defaultPositionSystem
 
     /// The setup choices; the view keeps them.
     var setup = SessionSetup()
@@ -219,7 +217,7 @@ final class SessionViewModel: MetronomePanelOwner {
                 return sets.count == 1 ? "Every inversion on \(sets[0].name), round all 12 keys"
                     : "Every inversion, round all 12 keys"
             case .chordsInPosition:
-                return "\(progression) in the \(position), no backing"
+                return "\(progression) in \(position), no backing"
             case .stayInPosition:
                 let backing = setup.options.backing
                 return "\(progression) over the backing, \(backing.style.title.lowercased()), \(backing.tempo) BPM"
@@ -267,26 +265,25 @@ final class SessionViewModel: MetronomePanelOwner {
     struct ThemeNeck: Hashable {
         var tuning: Tuning
         var capo: Int
-        var positionSystem: Position.System
         var isSettingUp: Bool
     }
 
     var themeNeck: ThemeNeck {
-        ThemeNeck(tuning: tuning, capo: capo, positionSystem: positionSystem, isSettingUp: stage == .idle)
+        ThemeNeck(tuning: tuning, capo: capo, isSettingUp: stage == .idle)
     }
 
     /// Shows the day's theme, picking and saving it if need be. A session that has started keeps its own.
     func showTheme(on date: Date = .now) {
         guard stage == .idle, let log else { return }
         let fretboard = Fretboard(tuning: tuning, capo: capo)
-        let shown = SessionTheme(log.theme(on: date, fretboard: fretboard, system: positionSystem), on: fretboard)
+        let shown = SessionTheme(log.theme(on: date, fretboard: fretboard), on: fretboard)
         if theme != shown { theme = shown }
         canReroll = !log.hasStartedSession(on: date)
     }
 
     func reroll(on date: Date = .now) {
         guard stage == .idle else { return }
-        log?.rerollTheme(on: date, fretboard: Fretboard(tuning: tuning, capo: capo), system: positionSystem)
+        log?.rerollTheme(on: date, fretboard: Fretboard(tuning: tuning, capo: capo))
         showTheme(on: date)
     }
 

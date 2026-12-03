@@ -1,35 +1,35 @@
 import Testing
 import TheoryCore
 
-/// G major's E shape in standard tuning, frets 2–5. The top notes its voicings have:
+/// G major Position 7 in standard tuning, frets 2–5. The top notes its voicings have:
 /// G 67 only (G B D on G-B-E); D 54 57 62 66; Em 52 64 67; C 52 64 67.
 @Suite("The top-note line, standard tuning")
 struct StandardTopNoteLineTests {
     let fretboard = Fretboard(tuning: .standard)
     let g = Key.major(.g)
 
-    func shape(_ shape: CAGEDShape, of key: Key) throws -> Position {
-        try #require(fretboard.cagedPositions(of: key.scale).first { $0.cagedShape == shape && $0.octave == 0 })
+    func position(_ number: Int, of key: Key) throws -> Position {
+        try #require(fretboard.positions(of: key.scale).first { $0.number == number && $0.octave == 0 })
     }
 
     @Test func startsOnTheRootAsHighAsThePositionHoldsThenTheNearestChordTone() throws {
-        let line = fretboard.topNoteLine(of: Progression.named("I–V–vi–IV")!, in: g, position: try shape(.e, of: g))
+        let line = fretboard.topNoteLine(of: Progression.named("I–V–vi–IV")!, in: g, position: try position(7, of: g))
         // G4, then F♯4 (a semitone down), then G4 and G4 again.
         #expect(line?.map(\.midi) == [67, 66, 67, 67])
     }
 
     @Test func aCommonToneStaysPut() throws {
         // G, C (G on top again), D (F♯, a semitone below G).
-        let line = fretboard.topNoteLine(of: Progression.named("I–IV–V")!, in: g, position: try shape(.e, of: g))
+        let line = fretboard.topNoteLine(of: Progression.named("I–IV–V")!, in: g, position: try position(7, of: g))
         #expect(line?.map(\.midi) == [67, 67, 66])
     }
 
-    @Test func everyKeyAndShapeKeepsTheRules() {
+    @Test func everyKeyAndPositionKeepsTheRules() {
         for key in Key.appMajorKeys + Key.appMinorKeys {
-            for position in fretboard.cagedPositions(of: key.scale) {
+            for position in fretboard.positions(of: key.scale) {
                 for progression in Progression.library(key.mode) {
                     guard let line = fretboard.topNoteLine(of: progression, in: key, position: position) else {
-                        Issue.record("\(progression.id) in \(key) has no line in the \(position.name)")
+                        Issue.record("\(progression.id) in \(key) has no line in \(position.name)")
                         continue
                     }
                     TopNoteLineInvariants.check(line, of: progression, in: key, position: position, on: fretboard)
@@ -74,7 +74,7 @@ struct TopNoteLineInvariantTests {
     @Test(arguments: fretboards)
     func everyStepIsTheSmallestAvailable(fretboard: Fretboard) {
         for key in Key.appMajorKeys + Key.appMinorKeys {
-            for position in fretboard.cagedPositions(of: key.scale) {
+            for position in fretboard.positions(of: key.scale) {
                 for progression in Progression.library(key.mode) {
                     let line = fretboard.topNoteLine(of: progression, in: key, position: position)
                     #expect((line != nil) == fretboard.fits(progression, in: key, position: position))

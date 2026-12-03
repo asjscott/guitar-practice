@@ -11,7 +11,7 @@ private func setup(_ preset: TuningPreset = .standard, capo: Int = 0, change: (i
     var options = DrillOptions()
     options.key = .minor(.a)
     options.scaleKind = .minorPentatonic
-    options.position = Position.ID(system: .caged, number: CAGEDShape.g.number)
+    options.position = Position.ID(number: 1)
     // The ladder has its own tests.
     options.pass.holdsTempo = true
     change(&options)
@@ -73,7 +73,7 @@ struct UpAndDownTests {
     @Test func theDisplayNamesTheScaleAndShowsTheShape() throws {
         let display = try #require(started().display)
         #expect(display.headline == "A minor pentatonic · up and down")
-        #expect(display.subline == "G shape")
+        #expect(display.subline == "Position 1")
         #expect(display.markers.count == 12)
         #expect(display.markers.filter(\.isAnswer).map(\.label) == ["A", "A", "A"])
         #expect(!display.markers.contains { $0.isLastPlayed })
@@ -118,20 +118,19 @@ struct UpAndDownTests {
 
     @Test func aPositionThatIsntThereFallsBack() {
         func position(_ change: (inout DrillOptions) -> Void) -> Position.ID? { setup(change: change).position?.id }
-        #expect(position { $0.position = .init(system: .caged, number: 5, octave: 1) } == .init(system: .caged, number: 5, octave: 1))
+        #expect(position { $0.position = .init(number: 1, octave: 1) } == .init(number: 1, octave: 1))
         // This octave up doesn't fit.
-        #expect(position { $0.position = .init(system: .caged, number: 4, octave: 1); $0.key = .minor(.e) }
-            == .init(system: .caged, number: 4))
-        // Pentatonics have no 3NPS patterns.
-        #expect(position { $0.positionSystem = .threeNotesPerString; $0.position = .init(system: .threeNotesPerString, number: 3) }
-            == .init(system: .caged, number: 1))
+        #expect(position { $0.position = .init(number: 5, octave: 1); $0.key = .minor(.e) }
+            == .init(number: 5))
+        // Pentatonics have five positions.
+        #expect(position { $0.position = .init(number: 6) } == .init(number: 1))
     }
 
     @Test func aPositionThatDoesntFitTheNeckSaysSo() {
         var capoed = setup()
         capoed.fretboard = Fretboard(tuning: .standard, capo: 12)
         let reasons = (1...5).compactMap { number in
-            capoed.options.position = .init(system: .caged, number: number)
+            capoed.options.position = .init(number: number)
             return DrillKind.upAndDown.makeDrill(capoed).nothingToPromptReason
         }
         #expect(!reasons.isEmpty)
@@ -424,7 +423,7 @@ struct PassNoteTests {
         #expect(drill.attempts.map { $0.group?.place } == Array(0..<23))
         #expect(drill.attempts.allSatisfy { $0.group?.size == 23 && $0.group?.number == drill.attempts[0].group?.number })
         #expect(drill.attempts.allSatisfy { attempt in
-            facts(attempt) == PassFacts(scale: Scale(.minorPentatonic, tonic: .a), position: .init(system: .caged, number: 5),
+            facts(attempt) == PassFacts(scale: Scale(.minorPentatonic, tonic: .a), position: .init(number: 1),
                                         startDegree: .init(1), tempo: 60, signature: .fourFour, fadeLevel: .first,
                                         hinted: false, clickOffset: .milliseconds(50))
         })

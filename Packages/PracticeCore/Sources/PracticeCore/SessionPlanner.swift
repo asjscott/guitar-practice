@@ -170,7 +170,7 @@ public enum SessionPlanner {
 
     private static func progressionNotice(for setup: DrillSetup, problem: String) -> String {
         guard setup.options.progression == nil, let position = setup.progressionPosition else { return problem }
-        return "no progression in \(setup.chosenKey) has every chord in the \(position.name)."
+        return "no progression in \(setup.chosenKey) has every chord in \(position.name)."
     }
 
     /// "A, B and C".

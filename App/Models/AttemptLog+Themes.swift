@@ -13,15 +13,15 @@ extension AttemptLog {
 
     /// The theme of a date's day, picked and saved the first time. One whose position or string set no longer does
     /// on the neck, or that has no string set yet, gets another, saved too.
-    func theme(on date: Date, fretboard: Fretboard, system: Position.System) -> Theme {
+    func theme(on date: Date, fretboard: Fretboard) -> Theme {
         // With no saved theme to be read, one is picked but not saved, so that nothing is overwritten.
         guard let saved = try? savedTheme(on: date) else {
-            return picker(on: date).theme(on: fretboard, system: system)
+            return picker(on: date).theme(on: fretboard)
         }
         let picker = picker(on: date, rerolls: saved.first?.rerolls ?? 0)
         let old = saved.first?.theme
-        let theme = old.map { picker.keepingKey(of: $0, on: fretboard, system: system) }
-            ?? picker.theme(on: fretboard, system: system)
+        let theme = old.map { picker.keepingKey(of: $0, on: fretboard) }
+            ?? picker.theme(on: fretboard)
         if theme != old {
             if let record = saved.first {
                 record.theme = theme
@@ -34,10 +34,10 @@ extension AttemptLog {
     }
 
     /// Replaces the theme of a date's day, unless a session has been started that day.
-    func rerollTheme(on date: Date, fretboard: Fretboard, system: Position.System) {
+    func rerollTheme(on date: Date, fretboard: Fretboard) {
         guard !hasStartedSession(on: date), let record = try? savedTheme(on: date).first else { return }
         record.rerolls += 1
-        record.theme = picker(on: date, rerolls: record.rerolls).theme(on: fretboard, system: system, replacing: record.theme)
+        record.theme = picker(on: date, rerolls: record.rerolls).theme(on: fretboard, replacing: record.theme)
         save()
     }
 

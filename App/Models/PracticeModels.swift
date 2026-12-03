@@ -21,15 +21,34 @@ enum PracticeMigrationPlan: SchemaMigrationPlan {
     }
 }
 
+/// How a position is saved: `positionSystem`, `positionNumber` and `positionOctave` (each model has them).
+///
+/// The schema keeps `positionSystem` from before Phase 4c, when it said CAGED ("caged") or 3NPS
+/// ("threeNotesPerString"); the book's positions (ADR 0008) are saved as "book".
+enum SavedPosition {
+    /// What `positionSystem` holds for a position saved since Phase 4c.
+    static let system = "book"
+
+    /// The position saved as these; nil if unusable.
+    ///
+    /// SEAM for #79: positions saved before Phase 4c ("caged", "threeNotesPerString") are read as no position for
+    /// now, so a theme or pass saved with one reads as nil. #79 maps them to the book's positions here (and widens the
+    /// fade levels' fetch in `AttemptLog.passNotes`, which asks for `system` only).
+    static func id(system: String?, number: Int?, octave: Int?) -> Position.ID? {
+        guard system == Self.system, let number, let octave else { return nil }
+        return Position.ID(number: number, octave: octave)
+    }
+}
+
 extension Theme {
-    /// As `Session` and `DayTheme` save it; nil if that is unusable.
+    /// As `Session` and `DayTheme` save it; nil if that is unusable (or has a position from before Phase 4c, see
+    /// `SavedPosition`).
     /// A progression that isn't in the library is as none: one is picked again when the theme is next shown.
     fileprivate init?(tonic: Int?, mode: String?, system: String?, number: Int?, octave: Int?, stringSet: String?,
                       progression: String?) {
-        guard let tonic, let mode = mode.flatMap(Key.Mode.init), let system = system.flatMap(Position.System.init),
-              let number, let octave else { return nil }
-        self.init(key: .app(tonic: PitchClass(tonic), mode: mode),
-                  position: Position.ID(system: system, number: number, octave: octave),
+        guard let tonic, let mode = mode.flatMap(Key.Mode.init),
+              let position = SavedPosition.id(system: system, number: number, octave: octave) else { return nil }
+        self.init(key: .app(tonic: PitchClass(tonic), mode: mode), position: position,
                   stringSet: stringSet.flatMap(StringSet.init), progression: progression.flatMap(Progression.named))
     }
 }
@@ -37,7 +56,7 @@ extension Theme {
 extension DayTheme {
     convenience init(day: String, theme: Theme, rerolls: Int = 0) {
         self.init(day: day, rerolls: rerolls, tonic: theme.key.tonic.pitchClass.value, mode: theme.key.mode.rawValue,
-                  positionSystem: theme.position.system.rawValue, positionNumber: theme.position.number,
+                  positionSystem: SavedPosition.system, positionNumber: theme.position.number,
                   positionOctave: theme.position.octave)
         stringSet = theme.stringSet?.rawValue
         progression = theme.progression?.id
@@ -53,7 +72,7 @@ extension DayTheme {
             guard let newValue else { return }
             tonic = newValue.key.tonic.pitchClass.value
             mode = newValue.key.mode.rawValue
-            positionSystem = newValue.position.system.rawValue
+            positionSystem = SavedPosition.system
             positionNumber = newValue.position.number
             positionOctave = newValue.position.octave
             stringSet = newValue.stringSet?.rawValue
@@ -77,7 +96,7 @@ extension PracticeSession {
         set {
             themeTonic = newValue?.key.tonic.pitchClass.value
             themeMode = newValue?.key.mode.rawValue
-            themePositionSystem = newValue?.position.system.rawValue
+            themePositionSystem = newValue.map { _ in SavedPosition.system }
             themePositionNumber = newValue?.position.number
             themePositionOctave = newValue?.position.octave
             themeStringSet = newValue?.stringSet?.rawValue
@@ -117,7 +136,7 @@ extension LoggedAttempt {
     private func setFacts(_ facts: PassFacts) {
         scaleKind = facts.scale.kind.rawValue
         scaleTonic = facts.scale.tonic.pitchClass.value
-        positionSystem = facts.position.system.rawValue
+        positionSystem = SavedPosition.system
         positionNumber = facts.position.number
         positionOctave = facts.position.octave
         startDegree = facts.startDegree.number
@@ -150,7 +169,7 @@ extension LoggedAttempt {
         chordRootName = facts.triad.root.description
         chordRoot = facts.triad.root.pitchClass.value
         chordQuality = facts.triad.quality.rawValue
-        positionSystem = facts.position.system.rawValue
+        positionSystem = SavedPosition.system
         positionNumber = facts.position.number
         positionOctave = facts.position.octave
         playedVoicing = facts.played.map(VoicingRecord.init)

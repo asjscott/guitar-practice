@@ -5,7 +5,7 @@ import TheoryCore
 /// The Session screen, layout C: the daily routine's rail down the left; setup, then for each step a Ready card and the
 /// drill, then a summary. Return starts and leaves the summary; Space goes on; S skips; + extends; R is up to the drill; in a scale or triad block H shows what has faded, and in a scale block M opens the metronome panel; P pauses and
 /// resumes; Esc pauses and asks before ending. A listening screen; leaving it pauses the session, as do sleep and losing
-/// the input. Follows the tuning, capo and position system in Settings.
+/// the input. Follows the tuning and capo in Settings.
 struct SessionView: View {
     let model: SessionViewModel
 
@@ -15,7 +15,6 @@ struct SessionView: View {
     @Environment(AttemptLog.self) private var log
     @AppStorage("session.naturalsOnly") private var naturalsOnly = true
     @AppStorage("session.range") private var range = SessionRange.first12
-    @AppStorage(InstrumentSettings.Key.positionSystem) private var positionSystem = InstrumentSettings.defaultPositionSystem
 
     var body: some View {
         content
@@ -36,7 +35,6 @@ struct SessionView: View {
                 model.tuning = tuning
                 model.capo = capo
             }
-            .onChange(of: positionSystem, initial: true) { model.positionSystem = positionSystem }
             .onChange(of: soundOutput.problem) { model.soundChanged() }
             .noticesInterruptions(input: model.inputChanged, sleep: model.pause(notice:))
             .onChange(of: meters.meter, initial: true) { model.meter = meters.meter }

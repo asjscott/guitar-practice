@@ -80,7 +80,7 @@ struct NoteCirclePromptTests {
 
     @Test func aThemeStartsItAtTheThemesKey() {
         var setup = DrillSetup(fretboard: Fretboard(tuning: .standard), seed: 1)
-        setup.follow(Theme(key: .major(.a), position: .init(system: .caged, number: 1)))
+        setup.follow(Theme(key: .major(.a), position: .init(number: 1)))
         var drill = DrillKind.noteCircle.makeDrill(setup)
         drill.handle(.start(at: s(0)))
         #expect(drill.prompt?.noteName == "A")

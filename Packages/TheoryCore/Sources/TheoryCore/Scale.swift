@@ -42,8 +42,11 @@ public struct Scale: Hashable, Sendable, Codable {
             }
         }
 
-        /// Seven-note scales (major, natural minor): the only ones with 3NPS patterns.
+        /// Seven-note scales (major, natural minor): seven positions each; the others have five.
         public var isSevenNote: Bool { degrees.count == 7 }
+
+        /// The numbers of its positions (ADR 0008): 1–7 for seven-note scales, 1–5 for the others.
+        public var positionNumbers: ClosedRange<Int> { isSevenNote ? 1...7 : 1...5 }
 
         /// For example "major", "natural minor", "minor pentatonic", "blues".
         public var name: String {

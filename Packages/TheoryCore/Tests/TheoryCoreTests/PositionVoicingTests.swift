@@ -3,7 +3,7 @@ import TheoryCore
 
 private func frets(_ voicing: TriadVoicing) -> [Int] { voicing.locations.map(\.fret) }
 
-/// G major's E shape in standard tuning, frets 2–5, by string from 6:
+/// G major Position 7 in standard tuning, frets 2–5, by string from 6:
 /// [2 3 5] [2 3 5] [2 4 5] [2 4 5] [3 5] [2 3 5].
 @Suite("Voicings in the position, standard tuning")
 struct StandardPositionVoicingTests {
@@ -11,25 +11,25 @@ struct StandardPositionVoicingTests {
     let gMajor = Triad(.major, root: .g)
     let dMajor = Triad(.major, root: .d)
 
-    func eShape() throws -> Position {
-        try #require(fretboard.cagedPositions(of: Scale(.major, tonic: .g)).first { $0.cagedShape == .e && $0.octave == 0 })
+    func seven() throws -> Position {
+        try #require(fretboard.positions(of: Scale(.major, tonic: .g)).first { $0.number == 7 && $0.octave == 0 })
     }
 
-    @Test func gMajorInGsEShapeHasThreeVoicingsUpTheNeck() throws {
-        let voicings = fretboard.voicings(of: gMajor, in: try eShape())
+    @Test func gMajorInGsPosition7HasThreeVoicingsUpTheNeck() throws {
+        let voicings = fretboard.voicings(of: gMajor, in: try seven())
         #expect(voicings.map(\.stringSet) == [.gBE, .dGB, .aDG])
         #expect(voicings.map(\.inversion) == [.first, .root, .second])
         #expect(voicings.map(frets) == [[4, 3, 3], [5, 4, 3], [5, 5, 4]])
     }
 
-    @Test func dMajorInGsEShapeHasOneOnEachStringSet() throws {
-        let voicings = fretboard.voicings(of: dMajor, in: try eShape())
+    @Test func dMajorInGsPosition7HasOneOnEachStringSet() throws {
+        let voicings = fretboard.voicings(of: dMajor, in: try seven())
         #expect(Set(voicings.map(\.stringSet)) == Set(StringSet.allCases))
         #expect(Set(voicings.map(frets)) == [[5, 5, 4], [5, 4, 2], [4, 2, 3], [2, 3, 2]])
     }
 
     @Test func movementSumsEachVoicesSemitones() throws {
-        let position = try eShape()
+        let position = try seven()
         let g = try #require(fretboard.voicings(of: gMajor, in: position).first { $0.stringSet == .dGB })
         let ds = fretboard.voicings(of: dMajor, in: position)
         let byFrets = Dictionary(uniqueKeysWithValues: ds.map { (frets($0), fretboard.movement(from: g, to: $0)) })
@@ -39,21 +39,21 @@ struct StandardPositionVoicingTests {
     }
 
     @Test func aVoicingsPitchesGoLowToHighWithTheTopLast() throws {
-        let g = try #require(fretboard.voicings(of: gMajor, in: try eShape()).first { $0.stringSet == .dGB })
+        let g = try #require(fretboard.voicings(of: gMajor, in: try seven()).first { $0.stringSet == .dGB })
         #expect(fretboard.pitches(of: g).map(\.midi) == [55, 59, 62])
         #expect(fretboard.topPitch(of: g) == Pitch(62))
         #expect(fretboard.locationsLowToHigh(of: g).map(\.fret) == [5, 4, 3])
     }
 
     @Test func voicingsWithATopNote() throws {
-        // D's voicings in the E shape top out on 54, 57, 62 and 66.
-        let position = try eShape()
+        // D's voicings in the position top out on 54, 57, 62 and 66.
+        let position = try seven()
         #expect(fretboard.voicings(of: dMajor, in: position, topNote: Pitch(62)).map(frets) == [[4, 2, 3]])
         #expect(fretboard.voicings(of: dMajor, in: position, topNote: Pitch(64)).isEmpty)
     }
 
     @Test func theNearestAmongSomeVoicings() throws {
-        let position = try eShape()
+        let position = try seven()
         let g = try #require(fretboard.voicings(of: gMajor, in: position).first { $0.stringSet == .dGB })
         let ds = fretboard.voicings(of: dMajor, in: position)
         #expect(fretboard.nearestVoicings(among: ds, to: g).map(frets) == [[4, 2, 3]])
@@ -63,20 +63,20 @@ struct StandardPositionVoicingTests {
     }
 
     @Test func theNearestDFromEachGVoicing() throws {
-        let position = try eShape()
+        let position = try seven()
         let gs = fretboard.voicings(of: gMajor, in: position)
         let nearest = gs.map { fretboard.nearestVoicings(of: dMajor, in: position, to: $0).map(frets) }
         #expect(nearest == [[[2, 3, 2]], [[4, 2, 3]], [[5, 4, 2]]])
     }
 
     @Test func theMiddleVoicingIsNearestThePositionsCentre() throws {
-        let position = try eShape()
+        let position = try seven()
         #expect(fretboard.middleVoicing(of: gMajor, in: position).map(frets) == [5, 4, 3])
     }
 
-    @Test func everyProgressionFitsEveryCAGEDShapeOfEveryKey() {
+    @Test func everyProgressionFitsEveryPositionOfEveryKey() {
         for key in Key.appMajorKeys + Key.appMinorKeys {
-            for position in fretboard.cagedPositions(of: key.scale) {
+            for position in fretboard.positions(of: key.scale) {
                 for progression in Progression.library(key.mode) {
                     #expect(fretboard.fits(progression, in: key, position: position), "\(progression.id) in \(key)")
                 }
@@ -96,7 +96,7 @@ struct PositionVoicingInvariantTests {
     @Test(arguments: fretboards)
     func voicingsStayInThePositionAndNearestIsLeastMovement(fretboard: Fretboard) {
         for key in Key.appMajorKeys + Key.appMinorKeys {
-            for position in fretboard.cagedPositions(of: key.scale) {
+            for position in fretboard.positions(of: key.scale) {
                 let inPosition = Set(position.locations)
                 for progression in Progression.library(key.mode) {
                     let chords = progression.chords(in: key)
@@ -128,7 +128,7 @@ struct PositionVoicingInvariantTests {
     @Test func someOpenTuningPositionsLeaveProgressionsOut() {
         let dadgad = Fretboard(tuning: TuningPreset.dadgad.tuning)
         let misfits = (Key.appMajorKeys + Key.appMinorKeys).flatMap { key in
-            dadgad.cagedPositions(of: key.scale).flatMap { position in
+            dadgad.positions(of: key.scale).flatMap { position in
                 Progression.library(key.mode).filter { !dadgad.fits($0, in: key, position: position) }
             }
         }
@@ -160,7 +160,7 @@ struct ReEntrantPositionVoicingTests {
     @Test func theTopNoteLineIsMadeOfTopPitches() {
         let key = Key.major(.g)
         var lines = 0
-        for position in fretboard.cagedPositions(of: key.scale) {
+        for position in fretboard.positions(of: key.scale) {
             for progression in Progression.library(.major) {
                 guard let line = fretboard.topNoteLine(of: progression, in: key, position: position) else { continue }
                 lines += 1

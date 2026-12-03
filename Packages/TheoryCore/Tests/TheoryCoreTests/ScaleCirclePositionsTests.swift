@@ -5,32 +5,28 @@ import TheoryCore
 struct ScaleCirclePositionsStandardTests {
     let fretboard = Fretboard(tuning: .standard)
 
-    private func position(_ shape: CAGEDShape, of scale: Scale, octave: Int = 0) throws -> Position {
-        try #require(fretboard.cagedPositions(of: scale).first { $0.cagedShape == shape && $0.octave == octave })
+    private func position(_ number: Int, of scale: Scale, octave: Int = 0) throws -> Position {
+        try #require(fretboard.positions(of: scale).first { $0.number == number && $0.octave == octave })
     }
 
-    /// The probe's walk (#64): E major from the C shape at frets 4–7 stays about there.
-    @Test func eMajorFromTheCShape() throws {
-        let theme = try position(.c, of: Scale(.major, tonic: .e))
+    /// E major from Position 3 at frets 4–7 stays about there. Going up, A major's root nearest the top note (B at string
+    /// 1 fret 7) is A at string 1 fret 5, held by Positions 6 (frets 2–6), 7 (4–7) and 1 (5–9): Position 7 overlaps
+    /// the range most.
+    @Test func eMajorFromPosition3() throws {
+        let theme = try position(3, of: Scale(.major, tonic: .e))
         #expect(theme.frets == 4...7)
         let circle = fretboard.scaleCirclePositions(from: theme, going: .up)
         #expect(circle.map(\.scale.key) == Key.major(.e).circleOfFourths)
         #expect(circle.first == theme)
         #expect(circle[1].scale == Scale(.major, tonic: .a))
-        #expect(circle[1].cagedShape == .e)
+        #expect(circle[1].number == 7)
         #expect(circle[1].frets == 4...7)
-        #expect(circle[2].scale == Scale(.major, tonic: .d))
-        #expect(circle[2].cagedShape == .a)
-        #expect(circle[2].frets == 4...8)
-        #expect(circle[11].scale == Scale(.major, tonic: .b))
-        #expect(circle[11].cagedShape == .g)
-        #expect(circle[11].frets == 3...7)
     }
 
-    /// A's root closest to E major's top note (G♯ at string 1 fret 4) going up: A at string 1 fret 5 (A4), in the E
-    /// shape. Going down from E's bottom (G♯ at string 6 fret 4): A at string 6 fret 5 (A2), held by the E shape too.
+    /// A's root closest to E major's top note (B at string 1 fret 7) going up: A at string 1 fret 5 (A4). Going down
+    /// from E's bottom (G♯ at string 6 fret 4): A at string 6 fret 5 (A2).
     @Test func theNextRootIsClosestToWhereThePassEnded() throws {
-        let theme = try position(.c, of: Scale(.major, tonic: .e))
+        let theme = try position(3, of: Scale(.major, tonic: .e))
         let up = fretboard.scaleCirclePositions(from: theme, going: .up)
         #expect(up[1].scale.tonic == .a)
         #expect(up[1].locations.contains(FretboardLocation(string: 5, fret: 5)))
@@ -39,12 +35,12 @@ struct ScaleCirclePositionsStandardTests {
         #expect(down[1].locations.contains(FretboardLocation(string: 0, fret: 5)))
     }
 
-    /// The A shape of G major is at frets 0–3 (it touches the nut): the whole circle goes up 12, from its octave-up copy.
+    /// G major Position 6 is at frets 0–4 (it touches the nut): the whole circle goes up 12, from its octave-up copy.
     @Test func aThemeAtTheNutMovesUpTwelve() throws {
-        let theme = try position(.e, of: Scale(.major, tonic: .g))
-        #expect(theme.frets.lowerBound <= 2)
+        let theme = try position(6, of: Scale(.major, tonic: .g))
+        #expect(theme.frets == 0...4)
         let circle = fretboard.scaleCirclePositions(from: theme, going: .up)
-        let moved = try position(.e, of: Scale(.major, tonic: .g), octave: 1)
+        let moved = try position(6, of: Scale(.major, tonic: .g), octave: 1)
         #expect(circle.first == moved)
         #expect(circle.count == 12)
         #expect(circle.allSatisfy { $0.frets.lowerBound >= moved.frets.lowerBound - 2 })
@@ -53,9 +49,9 @@ struct ScaleCirclePositionsStandardTests {
     /// With frets 2–5 from a capo at 0, but frets 3… from a capo at 1, the rule counts from the capo.
     @Test func touchingIsCountedFromTheCapo() throws {
         let scale = Scale(.major, tonic: .a)
-        let theme = try #require(fretboard.cagedPositions(of: scale).first { $0.frets.lowerBound == 4 })
+        let theme = try #require(fretboard.positions(of: scale).first { $0.frets.lowerBound == 4 })
         let capo2 = Fretboard(tuning: .standard, capo: 2)
-        let capoTheme = try #require(capo2.cagedPositions(of: scale).first { $0.id == theme.id })
+        let capoTheme = try #require(capo2.positions(of: scale).first { $0.id == theme.id })
         #expect(capoTheme.frets == theme.frets)
         #expect(fretboard.scaleCirclePositions(from: theme, going: .up).first == theme)
         #expect(capo2.scaleCirclePositions(from: capoTheme, going: .up).first?.frets.lowerBound == 16)
@@ -65,18 +61,10 @@ struct ScaleCirclePositionsStandardTests {
     @Test func unlessThatLeavesTheNeck() throws {
         let capo11 = Fretboard(tuning: .standard, capo: 11)
         let scale = Scale(.major, tonic: .c)
-        let theme = try #require(capo11.cagedPositions(of: scale).first)
+        let theme = try #require(capo11.positions(of: scale).first)
         #expect(theme.frets.lowerBound <= 13)
-        #expect(!capo11.cagedPositions(of: scale).contains { $0.id.number == theme.number && $0.octave == theme.octave + 1 })
+        #expect(!capo11.positions(of: scale).contains { $0.id.number == theme.number && $0.octave == theme.octave + 1 })
         #expect(capo11.scaleCirclePositions(from: theme, going: .up).first == theme)
-    }
-
-    @Test func aThreeNotesPerStringThemeStaysInPatterns() throws {
-        let theme = try #require(fretboard.threeNPSPositions(of: Scale(.naturalMinor, tonic: .a)).first { $0.frets.lowerBound >= 5 })
-        let circle = fretboard.scaleCirclePositions(from: theme, going: .down)
-        #expect(circle.count == 12)
-        #expect(circle.allSatisfy { $0.system == .threeNotesPerString && $0.scale.kind == .naturalMinor })
-        #expect(circle.map(\.scale.key) == Key.minor(.a).circleOfFourths)
     }
 }
 
@@ -91,10 +79,8 @@ struct ScaleCirclePositionsInvariantTests {
     func everyCircleCompletesNearTheTheme(setup: (TuningPreset, Int), mode: Key.Mode) {
         let fretboard = Fretboard(tuning: setup.0.tuning, capo: setup.1)
         for key in Key.appKeys(mode) {
-            for system in Position.System.allCases {
-                for theme in fretboard.positions(of: key.scale, system: system) {
-                    check(theme, on: fretboard)
-                }
+            for theme in fretboard.positions(of: key.scale) {
+                check(theme, on: fretboard)
             }
         }
     }
@@ -106,7 +92,7 @@ struct ScaleCirclePositionsInvariantTests {
         for key in [Key.major(.d), .minor(.fSharp)] {
             for kind in Scale.Kind.allCases where kind.mode == key.mode && !kind.isSevenNote {
                 let scale = Scale(kind, in: key)
-                for theme in fretboard.cagedPositions(of: scale) + fretboard.positions(of: scale) { check(theme, on: fretboard) }
+                for theme in fretboard.positions(of: scale) { check(theme, on: fretboard) }
             }
         }
     }
@@ -126,7 +112,7 @@ struct ScaleCirclePositionsInvariantTests {
         guard circle.count == 12, let first = circle.first else { return ["\(circle.count) positions"] }
         var problems: [String] = []
         if circle.map(\.scale.key) != theme.scale.key.circleOfFourths { problems.append("keys") }
-        if !circle.allSatisfy({ $0.scale.kind == theme.scale.kind && $0.system == first.system }) { problems.append("scale") }
+        if !circle.allSatisfy({ $0.scale.kind == theme.scale.kind }) { problems.append("scale") }
         if first.id.number != theme.id.number { problems.append("first position") }
         let movedDown = first.id.octave == theme.id.octave - 1
         if theme.frets.lowerBound > fretboard.capo + 2, first != theme, !movedDown { problems.append("moved") }

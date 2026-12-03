@@ -1,6 +1,6 @@
 import Foundation
 
-/// Placement shared by every position system (ADR-0001): a position's locations are generated
+/// Placement of positions (ADR 0008): a position's locations are generated
 /// in relative frets (any octave, possibly below the nut), then placed at the lowest fret where
 /// they fit wholly between the capo and the last fret, plus an octave-up copy when that fits too.
 extension Fretboard {
@@ -28,7 +28,7 @@ extension Fretboard {
     /// `notesPerString` scale notes per string from string 6 up, starting on `notes[start]`,
     /// in relative frets. Each string's first note sits nearest the previous string's first
     /// note, which keeps the walk compact in any tuning (and is the plain pitch walk in rising
-    /// ones). CAGED shapes walk the pentatonic two per string; 3NPS patterns the scale three.
+    /// ones). Pentatonic positions walk two per string.
     func walk(_ notes: [PitchClass], from start: Int, notesPerString: Int) -> [FretboardLocation] {
         var locations: [FretboardLocation] = []
         var anchor: Int?
@@ -58,7 +58,7 @@ extension Fretboard {
     }
 }
 
-/// Stretches for notes a walk would skip, shared by every position system (ADR 0008).
+/// Stretches for notes a pentatonic walk would skip (ADR 0008).
 extension Fretboard {
     /// The notes not played between the lowest and the highest of some locations, as MIDI numbers (relative frets can
     /// be below the nut).
@@ -87,13 +87,13 @@ extension Fretboard {
         tuning.openPitch(ofString: location.string).midi + location.fret
     }
 
-    /// The frets on a string where a position's skipped notes (and a CAGED shape's other scale notes) are added: the
-    /// fret window of the pentatonic notes on every string above the lowest, which on the lowest string also
-    /// stretches to cover that string's own two notes.
+    /// The frets on a string where a pentatonic position's skipped notes are added: the fret window of the pentatonic
+    /// notes on every string above the lowest, which on the lowest string also stretches to cover that string's own two
+    /// notes.
     ///
     /// The lowest string is left out of the window so that an odd low string moves only its
     /// own notes. In standard tuning strings 6 and 1 hold the same frets, so this is the whole
-    /// shape's window.
+    /// position's window.
     func window(of core: [FretboardLocation], onString string: Int) -> ClosedRange<Int> {
         let lowest = strings.lowerBound
         let upper = core.filter { $0.string != lowest || strings.count == 1 }.map(\.fret)
@@ -103,19 +103,11 @@ extension Fretboard {
 }
 
 extension Fretboard {
-    /// Where to play a scale near a position of another: the same shape or pattern, in its nearest placement, or where
-    /// the scale has none of that system, the nearest CAGED shape. A book position gives the scale's nearest book
-    /// position of any number (seven positions and five can't share numbers). Nearest by lowest fret, ties to the
-    /// lower. Nil if there is none on the neck.
+    /// Where to play a scale near a position of another: the scale's position, of any number, with the nearest lowest
+    /// fret (seven positions and five can't share numbers), ties to the lower. Nil if there is none on the neck.
     public func position(of scale: Scale, nearest position: Position) -> Position? {
-        let candidates = switch position.system {
-        case .book: positions(of: scale)
-        case .threeNotesPerString where !scale.kind.isSevenNote: cagedPositions(of: scale)
-        case .caged, .threeNotesPerString:
-            positions(of: scale, system: position.system).filter { $0.number == position.number }
-        }
         // They come up the neck, and the first of equals is kept.
-        return candidates.min { $0.distance(from: position) < $1.distance(from: position) }
+        positions(of: scale).min { $0.distance(from: position) < $1.distance(from: position) }
     }
 }
 
@@ -124,7 +116,7 @@ extension Position {
 }
 
 extension Array where Element == Position {
-    /// Ordered up the neck: by lowest fret, then CAGED shape or 3NPS pattern number.
+    /// Ordered up the neck: by lowest fret, then position number.
     func sortedUpTheNeck() -> [Position] {
         sorted { ($0.frets.lowerBound, $0.number) < ($1.frets.lowerBound, $1.number) }
     }

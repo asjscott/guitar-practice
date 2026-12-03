@@ -20,7 +20,7 @@ extension Fretboard {
             location.string == low ? FretboardLocation(string: low, fret: location.fret + drop) : location
         }
 
-        let numbers = scale.kind.isSevenNote ? 1...7 : 1...5
+        let numbers = scale.kind.positionNumbers
         return numbers.flatMap { number -> [Position] in
             let relative = scale.kind.isSevenNote
                 ? (locations: shapeBoard.sevenNoteWalk(scale.pitchClasses, from: number - 1), stretches: [])
@@ -28,8 +28,7 @@ extension Fretboard {
             return placements(of: relative.locations.map(moved), choices: relative.stretches.map { $0.map(moved) })
                 .compactMap { scale.kind == .blues ? withFlatFifths($0, of: scale) : $0 }
                 .enumerated().map { octave, locations in
-                    let id = Position.ID(system: .book, number: number, octave: octave)
-                    return Position(id: id, scale: scale, name: id.name(in: tuning), locations: locations)
+                    Position(id: Position.ID(number: number, octave: octave), scale: scale, locations: locations)
                 }
         }
         .sortedUpTheNeck()

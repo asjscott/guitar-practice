@@ -2,8 +2,8 @@ import Testing
 import TheoryCore
 import PracticeCore
 
-private func subject(_ shape: CAGEDShape, _ kind: Scale.Kind = .major, tuning: Tuning = .standard) -> FadeLevels.Subject {
-    FadeLevels.Subject(tuning: tuning, scaleKind: kind, position: Position.ID(system: .caged, number: shape.number))
+private func subject(_ number: Int, _ kind: Scale.Kind = .major, tuning: Tuning = .standard) -> FadeLevels.Subject {
+    FadeLevels.Subject(tuning: tuning, scaleKind: kind, position: Position.ID(number: number))
 }
 
 private func shape(_ inversion: Triad.Inversion, _ quality: Triad.Quality = .major, on set: StringSet = .dGB)
@@ -33,24 +33,24 @@ extension FadeLevels {
 struct FadeMoveTests {
     @Test func eachSubjectThatMovedFromBeforeToAfter() {
         var before = FadeLevels()
-        before.pass(subject(.a))
-        before.pass(subject(.e))
+        before.pass(subject(4))
+        before.pass(subject(7))
         before.voicing(shape(.second))
         var after = before
-        after.pass(subject(.a))
-        after.pass(subject(.a))
-        after.pass(subject(.g, .minorPentatonic))
+        after.pass(subject(4))
+        after.pass(subject(4))
+        after.pass(subject(5, .minorPentatonic))
         after.voicing(shape(.root))
         after.voicing(shape(.second), isClean: false)
         #expect(after.moves(since: before).map(\.text) == [
-            "A shape, major: 1 → 3", "G shape, minor pentatonic: 0 → 1",
+            "Position 4, major: 1 → 3", "Position 5, minor pentatonic: 0 → 1",
             "Root position on D-G-B, major: 0 → 1", "2nd inversion on D-G-B, major: 1 → 0",
         ])
     }
 
     @Test func nothingMovedIsNoMoves() {
         var levels = FadeLevels()
-        levels.pass(subject(.c))
+        levels.pass(subject(3))
         levels.voicing(shape(.first))
         #expect(levels.moves(since: levels).isEmpty)
         #expect(FadeLevels().moves(since: FadeLevels()).isEmpty)
@@ -58,26 +58,26 @@ struct FadeMoveTests {
 
     @Test func aMoveThereAndBackIsNone() {
         var after = FadeLevels()
-        after.pass(subject(.d))
-        after.pass(subject(.d), isClean: false)
+        after.pass(subject(2))
+        after.pass(subject(2), isClean: false)
         #expect(after.moves(since: FadeLevels()).isEmpty)
     }
 
-    @Test func positionsInOrderUpTheShapesThenScaleKindsAndVoicingsBySetThenQualityAndInversion() {
+    @Test func positionsInOrderByNumberThenScaleKindsAndVoicingsBySetThenQualityAndInversion() {
         var after = FadeLevels()
-        for subject in [subject(.g), subject(.e, .naturalMinor), subject(.e)] { after.pass(subject) }
+        for subject in [subject(5), subject(1, .naturalMinor), subject(1)] { after.pass(subject) }
         for shape in [shape(.root, .minor), shape(.first, on: .aDG), shape(.second), shape(.root)] { after.voicing(shape) }
         #expect(after.moves(since: FadeLevels()).map(\.text) == [
-            "E shape, major: 0 → 1", "E shape, natural minor: 0 → 1", "G shape, major: 0 → 1",
+            "Position 1, major: 0 → 1", "Position 1, natural minor: 0 → 1", "Position 5, major: 0 → 1",
             "1st inversion on A-D-G, major: 0 → 1", "Root position on D-G-B, major: 0 → 1",
             "2nd inversion on D-G-B, major: 0 → 1", "Root position on D-G-B, minor: 0 → 1",
         ])
     }
 
-    @Test func positionsAreNamedForTheirTuning() {
+    @Test func positionsAreNamedByNumberInAnyTuning() {
         let dadgad = TuningPreset.dadgad.tuning
         var after = FadeLevels()
-        after.pass(subject(.a, tuning: dadgad))
+        after.pass(subject(4, tuning: dadgad))
         let move = try? #require(after.moves(since: FadeLevels()).first)
         #expect(move?.text == "Position 4, major: 0 → 1")
         #expect(move?.from == .first)
@@ -108,11 +108,11 @@ struct CircleTextTests {
     }
 }
 
-/// E major's C shape round the circle, each note of pass n played `seconds[n]` after its prompt.
+/// E major Position 3 round the circle, each note of pass n played `seconds[n]` after its prompt.
 private func scaleCircle(_ seconds: [Double]) -> [Attempt] {
     var setup = DrillSetup(fretboard: Fretboard(tuning: .standard), seed: 1)
     setup.options.key = .major(.e)
-    setup.options.position = Position.ID(system: .caged, number: CAGEDShape.c.number)
+    setup.options.position = Position.ID(number: 3)
     var drill = DrillKind.scaleCircle.makeDrill(setup)
     drill.handle(.start(at: s(0)))
     for (pass, interval) in seconds.enumerated() {
@@ -139,10 +139,10 @@ struct ScaleCircleKeyTimeTests {
     }
 }
 
-/// G major in the E shape, on D-G-B, with I–V–vi–IV at 60 BPM.
+/// G major in Position 7, on D-G-B, with I–V–vi–IV at 60 BPM.
 private func themed() -> DrillSetup {
     var setup = DrillSetup(fretboard: Fretboard(tuning: .standard), seed: 1)
-    setup.follow(Theme(key: .major(.g), position: .init(system: .caged, number: CAGEDShape.e.number), stringSet: .dGB,
+    setup.follow(Theme(key: .major(.g), position: .init(number: 7), stringSet: .dGB,
                        progression: Progression.named("I–V–vi–IV")!))
     setup.options.backing = BackingSettings(tempo: 60)
     return setup
@@ -236,15 +236,15 @@ struct RoutineSummaryFromSessionTests {
 
     @Test func theFadeLevelsThatMovedFromBeforeTheSession() {
         var before = FadeLevels()
-        before.pass(subject(.e))
+        before.pass(subject(7))
         var after = before
-        after.pass(subject(.e))
+        after.pass(subject(7))
         after.voicing(shape(.root))
         var player = routine(before: before)
         player.play(step: 3)
         player.handle(.fadeLevels(after))
         player.handle(.end(at: s(1000)))
-        #expect(player.summary.fadeMoves.map(\.text) == ["E shape, major: 1 → 2", "Root position on D-G-B, major: 0 → 1"])
+        #expect(player.summary.fadeMoves.map(\.text) == ["Position 7, major: 1 → 2", "Root position on D-G-B, major: 0 → 1"])
     }
 
     @Test func triadVoicingsMoveToo() {

@@ -5,7 +5,7 @@ import PracticeCore
 private func themed(_ set: StringSet = .dGB, seed: UInt64 = 1) -> DrillSetup {
     var setup = DrillSetup(fretboard: Fretboard(tuning: .standard), seed: seed)
     setup.options.triadFade = .last
-    setup.follow(Theme(key: .minor(.a), position: .init(system: .caged, number: 5), stringSet: set))
+    setup.follow(Theme(key: .minor(.a), position: .init(number: 1), stringSet: set))
     return setup
 }
 
@@ -67,7 +67,7 @@ struct SessionTriadPromptTests {
 
     @Test func naturalsDoesNotApply() {
         var setup = DrillSetup(fretboard: Fretboard(tuning: .standard), seed: 1)
-        setup.follow(Theme(key: .major(.dFlat), position: .init(system: .caged, number: 1), stringSet: .gBE))
+        setup.follow(Theme(key: .major(.dFlat), position: .init(number: 1), stringSet: .gBE))
         setup.options.notes = .naturals
         var drill = DrillKind.triadPlayIt.makeDrill(setup)
         drill.handle(.start(at: s(0)))

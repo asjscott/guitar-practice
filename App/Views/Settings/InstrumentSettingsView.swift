@@ -1,7 +1,7 @@
 import SwiftUI
 import TheoryCore
 
-/// Settings › Instrument: tuning, capo and position system, persisted with `@AppStorage`.
+/// Settings › Instrument: tuning and capo, persisted with `@AppStorage`.
 ///
 /// Picking a preset sets every string; stepping any string switches the picker to Custom.
 /// Each string is limited to MIDI 24–72 by TheoryCore; re-entrant tunings are allowed. All of it is
@@ -10,7 +10,6 @@ struct InstrumentSettingsView: View {
     @AppStorage(InstrumentSettings.Key.tuningChoice) private var storedChoice = InstrumentSettings.defaultTuningChoice
     @AppStorage(InstrumentSettings.Key.openPitches) private var storedOpenPitches = InstrumentSettings.defaultOpenPitches
     @AppStorage(InstrumentSettings.Key.capo) private var storedCapo = InstrumentSettings.defaultCapo
-    @AppStorage(InstrumentSettings.Key.positionSystem) private var positionSystem = InstrumentSettings.defaultPositionSystem
 
     @Environment(ActiveSessions.self) private var activeSessions: ActiveSessions?
 
@@ -56,33 +55,10 @@ struct InstrumentSettingsView: View {
                 }
             }
             .disabled(isLocked)
-
-            Section {
-                Picker("Position system", selection: $positionSystem) {
-                    ForEach(Position.System.allCases, id: \.self) { Text($0.settingsName).tag($0) }
-                }
-                .pickerStyle(.segmented)
-            } header: {
-                Text("Positions")
-            } footer: {
-                Text(positionsFooter)
-                    .foregroundStyle(.secondary)
-            }
-            .disabled(isLocked)
         }
         .formStyle(.grouped)
         .frame(width: 420)
         .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// Which scales have 3NPS patterns, from TheoryCore: for example "3NPS patterns exist for
-    /// major and natural minor only; major pentatonic, minor pentatonic and blues always use
-    /// the five CAGED shapes."
-    private var positionsFooter: String {
-        let kinds = Scale.Kind.allCases
-        let sevenNote = kinds.filter(\.isSevenNote).map(\.name).formatted(.list(type: .and))
-        let others = kinds.filter { !$0.isSevenNote }.map(\.name).formatted(.list(type: .and))
-        return "3NPS patterns exist for \(sevenNote) only; \(others) always use the five CAGED shapes."
     }
 
     private func stringRow(_ string: Int) -> some View {

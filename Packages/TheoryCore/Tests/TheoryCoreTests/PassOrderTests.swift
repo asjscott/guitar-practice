@@ -9,32 +9,32 @@ private func at(_ string: Int, _ frets: Int...) -> [FretboardLocation] {
 struct PassOrderStandardTests {
     let fretboard = Fretboard(tuning: .standard)
 
-    func position(_ shape: CAGEDShape, of scale: Scale) throws -> Position {
-        try #require(fretboard.cagedPositions(of: scale).first { $0.cagedShape == shape && $0.octave == 0 })
+    func position(_ number: Int, of scale: Scale) throws -> Position {
+        try #require(fretboard.positions(of: scale).first { $0.number == number && $0.octave == 0 })
     }
 
-    @Test func cMajorEShapeFromItsRoot() throws {
-        let order = fretboard.passOrder(of: try position(.e, of: Scale(.major, tonic: .c)), from: .init(1))
+    @Test func cMajorPosition7FromItsRoot() throws {
+        let order = fretboard.passOrder(of: try position(7, of: Scale(.major, tonic: .c)), from: .init(1))
         let up = at(0, 8, 10) + at(1, 7, 8, 10) + at(2, 7, 9, 10) + at(3, 7, 9, 10) + at(4, 8, 10) + at(5, 7, 8, 10)
         let down = at(5, 8, 7) + at(4, 10, 8) + at(3, 10, 9, 7) + at(2, 10, 9, 7) + at(1, 10, 8, 7) + at(0, 10, 8, 7)
         #expect(order == up + down + at(0, 8))
     }
 
     @Test func aMinorPentatonicStartsAndEndsAtTheBottom() throws {
-        let order = fretboard.passOrder(of: try position(.g, of: Scale(.minorPentatonic, tonic: .a)), from: .init(1))
+        let order = fretboard.passOrder(of: try position(1, of: Scale(.minorPentatonic, tonic: .a)), from: .init(1))
         let up = at(0, 5, 8) + at(1, 5, 7) + at(2, 5, 7) + at(3, 5, 7) + at(4, 5, 8) + at(5, 5, 8)
         #expect(order == up + up.dropLast().reversed())
     }
 
     @Test func fromAnotherDegree() throws {
-        let order = try #require(fretboard.passOrder(of: position(.g, of: Scale(.minorPentatonic, tonic: .a)), from: .init(3, -1)))
+        let order = try #require(fretboard.passOrder(of: position(1, of: Scale(.minorPentatonic, tonic: .a)), from: .init(3, -1)))
         #expect(order.count == 23)
         #expect(Array(order.prefix(2)) == at(0, 8) + at(1, 5))
         #expect(Array(order.suffix(3)) == at(0, 8, 5, 8))
     }
 
     @Test func aDegreeThePositionLacksHasNone() throws {
-        #expect(fretboard.passOrder(of: try position(.e, of: Scale(.major, tonic: .c)), from: .init(3, -1)) == nil)
+        #expect(fretboard.passOrder(of: try position(7, of: Scale(.major, tonic: .c)), from: .init(3, -1)) == nil)
     }
 }
 
@@ -47,12 +47,10 @@ struct PassOrderInvariantTests {
     @Test(arguments: setups)
     func risesThenFallsThenRisesBackToItsStart(preset: TuningPreset, capo: Int) throws {
         let fretboard = Fretboard(tuning: preset.tuning, capo: capo)
-        var hasRepeats = false
         for scale in Key.appMajorKeys.flatMap({ key in Scale.Kind.allCases.map { Scale($0, in: key) } }) {
-            let positions = fretboard.cagedPositions(of: scale) + fretboard.threeNPSPositions(of: scale)
+            let positions = fretboard.positions(of: scale)
             for position in positions {
                 let pitches = Set(position.locations.map { fretboard.pitch(at: $0) })
-                hasRepeats = hasRepeats || pitches.count < position.locations.count
                 for degree in scale.kind.degrees {
                     let own = position.locations.map { fretboard.pitch(at: $0) }.filter { scale.degree(of: $0.pitchClass) == degree }
                     let order = fretboard.passOrder(of: position, from: degree)
@@ -79,7 +77,6 @@ struct PassOrderInvariantTests {
                 }
             }
         }
-        if preset == .dadgad || preset == .openG { #expect(hasRepeats) }
     }
 
     private func isRising(_ pitches: some Sequence<Pitch>) -> Bool {

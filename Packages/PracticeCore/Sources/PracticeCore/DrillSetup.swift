@@ -46,11 +46,8 @@ public struct DrillOptions: Hashable, Sendable {
     /// Scales only. The key moves to its mode.
     public var scaleKind: Scale.Kind = .major
 
-    /// Scales only: which positions there are to choose from.
-    public var positionSystem: Position.System = .caged
-
     /// Scales only. One that isn't there falls back (`DrillSetup.position`).
-    public var position = Position.ID(system: .caged, number: CAGEDShape.e.number)
+    public var position = Position.ID(number: 1)
 
     /// Scales only: what passes are played at, at first.
     public var pass = PassSettings()
@@ -182,9 +179,9 @@ extension DrillSetup {
     public var progressionPosition: Position? {
         if let theme { return theme.position(on: fretboard) }
         let id = options.position
-        let positions = fretboard.positions(of: chosenKey.scale, system: options.positionSystem)
+        let positions = fretboard.positions(of: chosenKey.scale)
         return positions.first { $0.id == id }
-            ?? positions.first { $0.system == id.system && $0.number == id.number && $0.octave == 0 }
+            ?? positions.first { $0.number == id.number && $0.octave == 0 }
             ?? positions.first { $0.number == 1 && $0.octave == 0 }
     }
 

@@ -90,7 +90,7 @@ struct SessionSetupView: View {
         .padding(28)
     }
 
-    /// "major · E shape · D-G-B · I–V–vi–IV".
+    /// "major · Position 6 · D-G-B · I–V–vi–IV".
     private var themeText: String {
         guard let theme else { return "" }
         return [theme.key.mode.rawValue, theme.positionName ?? "", theme.theme.stringSet?.name ?? "",

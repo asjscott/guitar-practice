@@ -130,6 +130,14 @@ struct ScaleTests {
         #expect(Scale.Kind.allCases.filter(\.isSevenNote) == [.major, .naturalMinor])
     }
 
+    @Test func sevenPositionsForSevenNoteScalesAndFiveForTheOthers() {
+        #expect(Scale.Kind.major.positionNumbers == 1...7)
+        #expect(Scale.Kind.naturalMinor.positionNumbers == 1...7)
+        #expect(Scale.Kind.majorPentatonic.positionNumbers == 1...5)
+        #expect(Scale.Kind.minorPentatonic.positionNumbers == 1...5)
+        #expect(Scale.Kind.blues.positionNumbers == 1...5)
+    }
+
     @Test func names() {
         #expect(Scale(.major, in: .major(.c)).name == "C major")
         #expect(Scale(.naturalMinor, in: .minor(.a)).name == "A natural minor")

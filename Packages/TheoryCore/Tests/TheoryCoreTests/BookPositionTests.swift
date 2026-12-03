@@ -155,8 +155,6 @@ struct BookPositionInvariantTests {
         let fretboard = Fretboard(tuning: preset.tuning, capo: capo)
         for position in fretboard.positions(of: Scale(.major, tonic: .c)) + fretboard.positions(of: Scale(.blues, tonic: .a)) {
             #expect(position.name == "Position \(position.number)")
-            #expect(position.system == .book)
-            #expect(position.cagedShape == nil)
         }
     }
 

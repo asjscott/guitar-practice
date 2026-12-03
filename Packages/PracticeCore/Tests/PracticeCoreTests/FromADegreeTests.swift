@@ -4,11 +4,11 @@ import PracticeCore
 
 /// A minor pentatonic at frets 5–8 in standard, unless changed.
 private func setup(_ tuning: Tuning = TuningPreset.standard.tuning, _ kind: Scale.Kind = .minorPentatonic,
-                   key: Key = .minor(.a), number: Int = CAGEDShape.g.number, capo: Int = 0, seed: UInt64 = 1) -> DrillSetup {
+                   key: Key = .minor(.a), number: Int = 1, capo: Int = 0, seed: UInt64 = 1) -> DrillSetup {
     var options = DrillOptions()
     options.key = key
     options.scaleKind = kind
-    options.position = Position.ID(system: .caged, number: number)
+    options.position = Position.ID(number: number)
     return DrillSetup(fretboard: Fretboard(tuning: tuning, capo: capo), options: options, seed: seed)
 }
 
@@ -40,7 +40,7 @@ struct FromADegreeTests {
     }
 
     @Test func theSublineNamesTheScale() {
-        #expect(started(setup()).display?.subline == "A minor pentatonic · G shape")
+        #expect(started(setup()).display?.subline == "A minor pentatonic · Position 1")
     }
 
     @Test func everyDegreeButTheRootOnItsLowestLocation() {

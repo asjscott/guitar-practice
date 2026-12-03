@@ -6,13 +6,13 @@ import PracticeCore
 private let up = [45, 48, 50, 52, 55, 57, 60, 62, 64, 67, 69, 72]
 private let wholePass = up + up.dropLast().reversed()
 
-private let gShape = FadeLevels.Subject(tuning: .standard, scaleKind: .minorPentatonic, position: .init(system: .caged, number: 5))
+private let one = FadeLevels.Subject(tuning: .standard, scaleKind: .minorPentatonic, position: .init(number: 1))
 
 /// Clean passes from level 0 up to `level`, as the log has them.
 private func reached(_ level: Int) -> FadeLevels {
     FadeLevels(log: (0..<level).flatMap { number in
         (0..<3).map { place in
-            (group: number, note: FadeLevels.Note(subject: gShape, level: FadeLevel(number), hinted: false, size: 3,
+            (group: number, note: FadeLevels.Note(subject: one, level: FadeLevel(number), hinted: false, size: 3,
                                                   place: place, outcome: .answered, firstRight: true))
         }
     })
@@ -23,7 +23,7 @@ private func setup(_ levels: FadeLevels = FadeLevels(), key: Key = .minor(.a), c
     var options = DrillOptions()
     options.key = key
     options.scaleKind = .minorPentatonic
-    options.position = Position.ID(system: .caged, number: CAGEDShape.g.number, octave: octave)
+    options.position = Position.ID(number: 1, octave: octave)
     // The ladder has its own tests.
     options.pass.holdsTempo = true
     options.pass.fadeLevel = override.map(FadeLevel.init)
@@ -149,15 +149,15 @@ struct PassFadeTests {
         #expect(facts(drill)?.fadeLevel == FadeLevel(2))
         #expect(drill.passes.map(\.isClean) == [true, true])
         // Every pass clean so far: one up, however many.
-        #expect(drill.fadeLevels?.level(of: gShape) == FadeLevel(2))
-        #expect(drill.fadeLevels?.levelAfterRun(of: gShape) == FadeLevel(3))
+        #expect(drill.fadeLevels?.level(of: one) == FadeLevel(2))
+        #expect(drill.fadeLevels?.levelAfterRun(of: one) == FadeLevel(3))
         drill.handle(.tick(at: s(32.1)))
         playPass(from: 36, wrongFirst: true, &drill)
         drill.handle(.tick(at: s(48.1)))
         playPass(from: 52, &drill)
         #expect(facts(drill)?.fadeLevel == FadeLevel(2))
         // One not clean: one down, whatever the others.
-        #expect(drill.fadeLevels?.levelAfterRun(of: gShape) == FadeLevel(1))
+        #expect(drill.fadeLevels?.levelAfterRun(of: one) == FadeLevel(1))
     }
 
     @Test func theNextRunMovesItAgain() {
@@ -168,7 +168,7 @@ struct PassFadeTests {
         var next = started(setup(levels))
         playPass(from: 4, &next)
         #expect(facts(next)?.fadeLevel == FadeLevel(3))
-        #expect(next.fadeLevels?.levelAfterRun(of: gShape) == FadeLevel(4))
+        #expect(next.fadeLevels?.levelAfterRun(of: one) == FadeLevel(4))
     }
 
     @Test func aPassCutShortDoesnt() {
@@ -201,7 +201,7 @@ struct PassFadeTests {
             FadeLevels.Note(attempt, in: drill.fretboard.tuning).map { (group: attempt.group?.number, note: $0) }
         }
         #expect(notes.count == 23)
-        #expect(FadeLevels(log: notes).level(of: gShape) == FadeLevel(1))
+        #expect(FadeLevels(log: notes).level(of: one) == FadeLevel(1))
     }
 
     /// Two blocks of Up and down from level 5: a clean pass in the first, then the second's first pass from 32 s.
@@ -221,7 +221,7 @@ struct PassFadeTests {
     @Test func theBlocksOfASessionPlayAtTheLevelFromBeforeIt() {
         var player = sessionOfTwoBlocks()
         #expect(!rootsOnly(player.display?.markers ?? []))
-        #expect(player.drill?.fadeLevels?.level(of: gShape) == FadeLevel(5))
+        #expect(player.drill?.fadeLevels?.level(of: one) == FadeLevel(5))
         player.handle(.hint(isShown: true, at: s(29)))
         #expect(showsAll(player.display?.markers ?? []))
     }
@@ -232,7 +232,7 @@ struct PassFadeTests {
             clean.handle(.played(Pitch(midi), onset: s(32 + Double(index)), at: s(32 + Double(index))))
         }
         clean.handle(.end(at: s(60)))
-        #expect(clean.summary.fadeMoves.map(\.text) == ["G shape, minor pentatonic: 5 → 6"])
+        #expect(clean.summary.fadeMoves.map(\.text) == ["Position 1, minor pentatonic: 5 → 6"])
 
         var notClean = sessionOfTwoBlocks()
         notClean.handle(.played(Pitch(47), onset: s(32), at: s(32)))
@@ -240,7 +240,7 @@ struct PassFadeTests {
             notClean.handle(.played(Pitch(midi), onset: s(32.5 + Double(index)), at: s(32.5 + Double(index))))
         }
         notClean.handle(.end(at: s(60)))
-        #expect(notClean.summary.fadeMoves.map(\.text) == ["G shape, minor pentatonic: 5 → 4"])
+        #expect(notClean.summary.fadeMoves.map(\.text) == ["Position 1, minor pentatonic: 5 → 4"])
     }
 }
 
@@ -330,7 +330,7 @@ struct HintTests {
         #expect(facts(drill)?.fadeLevel == FadeLevel(6))
         #expect(facts(drill)?.hinted == false)
         #expect(drill.passes.map(\.isClean) == [false, true])
-        #expect(drill.fadeLevels?.levelAfterRun(of: gShape) == FadeLevel(5))
+        #expect(drill.fadeLevels?.levelAfterRun(of: one) == FadeLevel(5))
     }
 
     @Test func inTheCountInToo() {
