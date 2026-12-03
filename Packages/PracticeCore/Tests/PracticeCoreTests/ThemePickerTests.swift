@@ -58,6 +58,15 @@ struct ThemePickerTests {
         #expect(picked.contains { $0.position == id(1) })
     }
 
+    /// An old theme whose position has no book position (spec #76): its key is recent, but no position is.
+    @Test func aDayWhoseThemeHasNoPositionCountsItsKeyOnly() {
+        let history = [PastTheme(day: "2026-09-29", key: .major(.g), stringSet: .dGB), past(28, .major(.c), 1)]
+        let picked = themes(history)
+        #expect(!picked.contains { $0.key == .major(.g) || $0.key == .major(.c) })
+        #expect(!picked.contains { $0.position == id(1) })
+        #expect(Set(picked.map(\.position)) == Set((2...7).map(id)))
+    }
+
     @Test func theDayItselfAndLaterDaysAreNotRecent() {
         let history = [past(30, .major(.c), 1), PastTheme(day: "2026-10-02", theme: Theme(key: .major(.g), position: id(2)))]
         #expect(themes(history) == themes())
@@ -88,6 +97,21 @@ struct ThemeRepickTests {
         let dadgad = Fretboard(tuning: TuningPreset.dadgad.tuning, capo: 2)
         let keptOnDADGAD = picker().keepingKey(of: theme, on: dadgad)
         #expect(keptOnDADGAD.position == theme.position && keptOnDADGAD.stringSet == theme.stringSet)
+    }
+
+    /// A saved theme whose old position has no book position (spec #76) gets one picked, as when the position is gone.
+    @Test func aThemeWithNoPositionKeepsItsKeyAndStringSet() {
+        for seed in UInt64(0)..<50 {
+            let kept = picker(seed: seed).keepingKey(.minor(.e), stringSet: .dGB, progression: nil, on: standard)
+            #expect(kept.key == .minor(.e) && kept.stringSet == .dGB)
+            #expect(kept.position(on: standard) != nil)
+            #expect(kept == picker(seed: seed).keepingKey(.minor(.e), stringSet: .dGB, progression: nil, on: standard))
+        }
+        let history = [past(29, .major(.c), 1), past(28, .major(.g), 2)]
+        let picked = (UInt64(0)..<50).map {
+            picker(seed: $0, history: history).keepingKey(.minor(.e), stringSet: nil, progression: nil, on: standard)
+        }
+        #expect(!picked.contains { [id(1), id(2)].contains($0.position) })
     }
 
     @Test func aCapoThatRemovesThePositionKeepsTheKey() {

@@ -20,8 +20,13 @@ extension AttemptLog {
         }
         let picker = picker(on: date, rerolls: saved.first?.rerolls ?? 0)
         let old = saved.first?.theme
-        let theme = old.map { picker.keepingKey(of: $0, on: fretboard) }
-            ?? picker.theme(on: fretboard)
+        let theme: Theme
+        switch saved.first?.saved {
+        case .theme(let old): theme = picker.keepingKey(of: old, on: fretboard)
+        case .noPosition(let key, let stringSet, let progression):
+            theme = picker.keepingKey(key, stringSet: stringSet, progression: progression, on: fretboard)
+        case nil: theme = picker.theme(on: fretboard)
+        }
         if theme != old {
             if let record = saved.first {
                 record.theme = theme
@@ -51,6 +56,6 @@ extension AttemptLog {
         let day = Calendar.practiceDay(of: date)
         let past = (try? context.fetch(FetchDescriptor<PracticeSession>(predicate: #Predicate { $0.day < day }))) ?? []
         return ThemePicker(day: day, seed: UInt64(Calendar.dayNumber(of: date)), rerolls: rerolls,
-                           history: past.map { PastTheme(day: $0.day, theme: $0.theme) })
+                           history: past.map { $0.savedTheme?.past(on: $0.day) ?? PastTheme(day: $0.day, theme: nil) })
     }
 }

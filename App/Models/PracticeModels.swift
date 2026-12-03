@@ -28,28 +28,64 @@ enum PracticeMigrationPlan: SchemaMigrationPlan {
 enum SavedPosition {
     /// What `positionSystem` holds for a position saved since Phase 4c.
     static let system = "book"
+    /// What it held for a CAGED shape, saved as 1–5 (E D C A G).
+    static let caged = "caged"
 
-    /// The position saved as these; nil if unusable.
-    ///
-    /// SEAM for #79: positions saved before Phase 4c ("caged", "threeNotesPerString") are read as no position for
-    /// now, so a theme or pass saved with one reads as nil. #79 maps them to the book's positions here (and widens the
-    /// fade levels' fetch in `AttemptLog.passNotes`, which asks for `system` only).
-    static func id(system: String?, number: Int?, octave: Int?) -> Position.ID? {
-        guard system == Self.system, let number, let octave else { return nil }
-        return Position.ID(number: number, octave: octave)
+    /// The position saved as these, in a scale of this kind; nil if unusable, or if it is a CAGED shape no book
+    /// position has, or a 3NPS pattern (spec #76: their fade levels start again, and a theme's counts as no position).
+    static func id(system: String?, number: Int?, octave: Int?, of kind: Scale.Kind) -> Position.ID? {
+        guard let number, let octave else { return nil }
+        switch system {
+        case Self.system: return Position.ID(number: number, octave: octave)
+        case Self.caged: return Position.ID(cagedShape: number, octave: octave, of: kind)
+        default: return nil
+        }
+    }
+
+    /// The CAGED shapes that became one of these position numbers in some scale, as saved.
+    static func cagedShapes(becoming numbers: [Int]) -> [Int] {
+        (1...5).filter { shape in
+            Scale.Kind.allCases.contains { kind in
+                Position.ID(cagedShape: shape, octave: 0, of: kind).map { numbers.contains($0.number) } ?? false
+            }
+        }
     }
 }
 
-extension Theme {
-    /// As `Session` and `DayTheme` save it; nil if that is unusable (or has a position from before Phase 4c, see
-    /// `SavedPosition`).
-    /// A progression that isn't in the library is as none: one is picked again when the theme is next shown.
+/// A theme as `Session` and `DayTheme` save it.
+enum SavedTheme {
+    case theme(Theme)
+    /// One saved before Phase 4c whose position no book position has (see `SavedPosition`).
+    case noPosition(Key, StringSet?, Progression?)
+
+    /// Nil if what is saved is unusable. A progression that isn't in the library is as none: one is picked again when
+    /// the theme is next shown.
     fileprivate init?(tonic: Int?, mode: String?, system: String?, number: Int?, octave: Int?, stringSet: String?,
                       progression: String?) {
-        guard let tonic, let mode = mode.flatMap(Key.Mode.init),
-              let position = SavedPosition.id(system: system, number: number, octave: octave) else { return nil }
-        self.init(key: .app(tonic: PitchClass(tonic), mode: mode), position: position,
-                  stringSet: stringSet.flatMap(StringSet.init), progression: progression.flatMap(Progression.named))
+        guard let tonic, let mode = mode.flatMap(Key.Mode.init) else { return nil }
+        let key = Key.app(tonic: PitchClass(tonic), mode: mode)
+        let (stringSet, progression) = (stringSet.flatMap(StringSet.init), progression.flatMap(Progression.named))
+        if let position = SavedPosition.id(system: system, number: number, octave: octave, of: key.scale.kind) {
+            self = .theme(Theme(key: key, position: position, stringSet: stringSet, progression: progression))
+        } else if system != nil, system != SavedPosition.system, number != nil, octave != nil {
+            self = .noPosition(key, stringSet, progression)
+        } else {
+            return nil
+        }
+    }
+
+    var theme: Theme? {
+        guard case .theme(let theme) = self else { return nil }
+        return theme
+    }
+
+    /// As the theme picker sees it.
+    func past(on day: String) -> PastTheme {
+        switch self {
+        case .theme(let theme): PastTheme(day: day, theme: theme)
+        case .noPosition(let key, let stringSet, let progression):
+            PastTheme(day: day, key: key, stringSet: stringSet, progression: progression)
+        }
     }
 }
 
@@ -62,12 +98,15 @@ extension DayTheme {
         progression = theme.progression?.id
     }
 
-    /// Nil only if what is saved is unusable.
+    /// Nil if what is saved is unusable.
+    var saved: SavedTheme? {
+        SavedTheme(tonic: tonic, mode: mode, system: positionSystem, number: positionNumber, octave: positionOctave,
+                   stringSet: stringSet, progression: progression)
+    }
+
+    /// Nil if what is saved is unusable, or has no position (see `SavedTheme`).
     var theme: Theme? {
-        get {
-            Theme(tonic: tonic, mode: mode, system: positionSystem, number: positionNumber, octave: positionOctave,
-                  stringSet: stringSet, progression: progression)
-        }
+        get { saved?.theme }
         set {
             guard let newValue else { return }
             tonic = newValue.key.tonic.pitchClass.value
@@ -87,12 +126,15 @@ extension PracticeSession {
         set { stateRaw = newValue.rawValue }
     }
 
-    /// Nil in a session without a theme.
+    /// Nil in a session without a theme, or if what is saved is unusable.
+    var savedTheme: SavedTheme? {
+        SavedTheme(tonic: themeTonic, mode: themeMode, system: themePositionSystem, number: themePositionNumber,
+                   octave: themePositionOctave, stringSet: themeStringSet, progression: themeProgression)
+    }
+
+    /// Nil in a session without a theme, or one whose theme has no position (see `SavedTheme`).
     var theme: Theme? {
-        get {
-            Theme(tonic: themeTonic, mode: themeMode, system: themePositionSystem, number: themePositionNumber,
-                  octave: themePositionOctave, stringSet: themeStringSet, progression: themeProgression)
-        }
+        get { savedTheme?.theme }
         set {
             themeTonic = newValue?.key.tonic.pitchClass.value
             themeMode = newValue?.key.mode.rawValue

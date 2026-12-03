@@ -1,7 +1,8 @@
 #!/bin/bash
 # Checks that logged practice survives a relaunch, in a throwaway store: one process logs and quits without warning,
 # another reads it back and the result is compared with what it should be. Then the same for stores written with
-# schemas V1, V2 and V3, each read twice: as it is migrated, and again after. ~15 s plus the build.
+# schemas V1, V2 and V3, each read twice: as it is migrated, and again after; and Phase 4b's old position IDs read as
+# the book's. ~15 s plus the build.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 xcodegen generate --quiet
@@ -98,4 +99,19 @@ for opening in first second; do
   found="$(GP_LOG_CHECK_STEP=readAll "$app")"
   diff <(printf '%s\n' "$expected") <(printf '%s\n' "$found") || { echo "✗ log check: V3 store, $opening opening" >&2; exit 1; }
 done
+
+# Phase 4b's CAGED shapes and 3NPS patterns, read as the book's positions (spec #76): fade levels carry over where the
+# shape is the same, and an old theme with no book position keeps its key.
+export GP_LOG_CHECK="$folder/OldPositions.store"
+GP_LOG_CHECK_STEP=writeOldPositions "$app"
+found="$(GP_LOG_CHECK_STEP=readOldPositions "$app")"
+expected='fade minorPentatonic Position 1 Level 2
+fade major Position 7 Level 3
+fade major Position 1 Level 0
+fade major Position 2 Level 0
+theme 2026-11-28 caged 3 → G major Position 3 octave 1
+theme 2026-11-29 caged 4 → G minor no position
+theme 2026-11-30 threeNotesPerString 2 → G minor no position
+shown on 2026-11-30: G minor, a position true'
+diff <(printf '%s\n' "$expected") <(printf '%s\n' "$found") || { echo "✗ log check: old positions" >&2; exit 1; }
 echo "✓ log check"
