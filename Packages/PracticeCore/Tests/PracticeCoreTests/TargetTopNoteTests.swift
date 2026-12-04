@@ -2,7 +2,7 @@ import Testing
 import PracticeCore
 import TheoryCore
 
-/// See `ProgressionRun`. In G's E shape the top-note line of I–V–vi–IV is G4 F♯4 G4 G4 (67 66 67 67): G [4 3 3],
+/// See `ProgressionRun`. In G major Position 7 the top-note line of I–V–vi–IV is G4 F♯4 G4 G4 (67 66 67 67): G [4 3 3],
 /// D [2 3 2], Em [4 5 3] and C [5 5 3] are the voicings with those on top.
 @Suite("Target top note")
 struct TargetTopNoteTests {
@@ -26,10 +26,10 @@ struct TargetTopNoteTests {
     }
 
     @Test func anyVoicingInThePositionWithTheTopNoteCounts() throws {
-        // Every CAGED shape of G and of E minor: what each chord accepts is exactly its voicings with the line's note.
+        // Every position of G and of E minor: what each chord accepts is exactly its voicings with the line's note.
         for key in [Key.major(.g), Key.minor(.e)] {
             let fretboard = Fretboard(tuning: .standard)
-            for position in fretboard.cagedPositions(of: key.scale) where position.octave == 0 {
+            for position in fretboard.positions(of: key.scale) where position.octave == 0 {
                 for progression in Progression.library(key.mode) {
                     var options = DrillOptions()
                     options.key = key

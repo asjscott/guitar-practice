@@ -5,7 +5,7 @@ import TheoryCore
 /// screen as the detail. Remembers the selected screen per window; Session on first launch.
 ///
 /// Owns the session's, free practice's and the explorer's (unpersisted) state, so it survives switching screens, and feeds the
-/// persisted tuning, capo and position system from Settings into it, live.
+/// persisted tuning and capo from Settings into it, live.
 struct ContentView: View {
     @SceneStorage("main.screen") private var screen: Screen = .session
     @State private var session = SessionViewModel()
@@ -13,7 +13,6 @@ struct ContentView: View {
     @Environment(ActiveSessions.self) private var activeSessions: ActiveSessions?
     @State private var drill = DrillViewModel()
     @State private var explorer = ExplorerViewModel()
-    @AppStorage(InstrumentSettings.Key.positionSystem) private var positionSystem = InstrumentSettings.defaultPositionSystem
 
     var body: some View {
         NavigationSplitView {
@@ -33,9 +32,6 @@ struct ContentView: View {
             session.end()
             drill.stop()
             activeSessions?.set(sessionID, isActive: false)
-        }
-        .onChange(of: positionSystem, initial: true) {
-            explorer.positionSystem = positionSystem
         }
     }
 

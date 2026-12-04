@@ -2,10 +2,10 @@ import Testing
 import TheoryCore
 import PracticeCore
 
-private let eShape = FadeLevels.Subject(tuning: .standard, scaleKind: .major, position: .init(system: .caged, number: 1))
+private let seven = FadeLevels.Subject(tuning: .standard, scaleKind: .major, position: .init(number: 7))
 
 /// A pass of three notes, one attempt each.
-private func pass(_ subject: FadeLevels.Subject = eShape, at level: Int = 0, clean: Bool = true,
+private func pass(_ subject: FadeLevels.Subject = seven, at level: Int = 0, clean: Bool = true,
                   hinted: Bool = false, places: [Int] = [0, 1, 2], last: Attempt.Outcome = .answered) -> [FadeLevels.Note] {
     places.map { place in
         let outcome: Attempt.Outcome = place == places.last ? last : .answered
@@ -22,14 +22,14 @@ private func fold(_ passes: [[FadeLevels.Note]]) -> FadeLevels {
     FadeLevels(log: passes.enumerated().flatMap { number, notes in notes.map { (group: number, note: $0) } })
 }
 
-private func level(after passes: [FadeLevels.Note]...) -> Int { fold(passes).level(of: eShape).number }
-private func level(after passes: [[FadeLevels.Note]]) -> Int { fold(passes).level(of: eShape).number }
+private func level(after passes: [FadeLevels.Note]...) -> Int { fold(passes).level(of: seven).number }
+private func level(after passes: [[FadeLevels.Note]]) -> Int { fold(passes).level(of: seven).number }
 
 @Suite("Fade levels from the log")
 struct FadeLevelsTests {
     @Test func aNewSubjectStartsAtLevelZero() {
         #expect(level() == 0)
-        #expect(FadeLevels().level(of: eShape) == .first)
+        #expect(FadeLevels().level(of: seven) == .first)
     }
 
     @Test func oneUpForEachCleanPassUpToTheLast() {
@@ -72,23 +72,20 @@ struct FadeLevelsTests {
     }
 
     @Test func keptPerScaleKindPositionAndTuning() {
-        var other = eShape
-        other.position = .init(system: .caged, number: 2)
+        var other = seven
+        other.position = .init(number: 2)
         #expect(level(after: pass(other)) == 0)
-        other = eShape
-        other.position = .init(system: .threeNotesPerString, number: 1)
-        #expect(level(after: pass(other)) == 0)
-        other = eShape
+        other = seven
         other.scaleKind = .majorPentatonic
         #expect(level(after: pass(other)) == 0)
-        other = eShape
+        other = seven
         other.tuning = TuningPreset.dropD.tuning
         #expect(level(after: pass(other)) == 0)
     }
 
     @Test func theOctaveIsIgnored() {
-        var octaveUp = eShape
-        octaveUp.position = .init(system: .caged, number: 1, octave: 1)
+        var octaveUp = seven
+        octaveUp.position = .init(number: 7, octave: 1)
         #expect(level(after: pass(octaveUp)) == 1)
         #expect(fold([pass()]).level(of: octaveUp) == FadeLevel(1))
     }
@@ -105,34 +102,34 @@ private func fold(_ runs: [(run: Int, pass: [FadeLevels.Note])], current: Int? =
 @Suite("Fade levels from the log: a level a run at most")
 struct FadeLevelRunTests {
     @Test func everyPassOfARunCleanMovesItUpOne() {
-        #expect(fold([(1, pass()), (1, pass()), (1, pass())]).level(of: eShape) == FadeLevel(1))
-        #expect(fold([(1, pass()), (1, pass()), (2, pass(at: 1)), (2, pass(at: 1))]).level(of: eShape) == FadeLevel(2))
+        #expect(fold([(1, pass()), (1, pass()), (1, pass())]).level(of: seven) == FadeLevel(1))
+        #expect(fold([(1, pass()), (1, pass()), (2, pass(at: 1)), (2, pass(at: 1))]).level(of: seven) == FadeLevel(2))
     }
 
     @Test func anyPassOfARunNotCleanMovesItDownOne() {
         let up = [(run: 1, pass: pass()), (2, pass(at: 1)), (3, pass(at: 2))]
-        #expect(fold(up).level(of: eShape) == FadeLevel(3))
+        #expect(fold(up).level(of: seven) == FadeLevel(3))
         let mixed = up + [(4, pass(at: 3)), (4, pass(at: 3, clean: false)), (4, pass(at: 3))]
-        #expect(fold(mixed).level(of: eShape) == FadeLevel(2))
+        #expect(fold(mixed).level(of: seven) == FadeLevel(2))
     }
 
     @Test func passesAtAnotherLevelDontCount() {
-        #expect(fold([(1, pass()), (1, pass(at: 4, clean: false))]).level(of: eShape) == FadeLevel(1))
+        #expect(fold([(1, pass()), (1, pass(at: 4, clean: false))]).level(of: seven) == FadeLevel(1))
     }
 
     @Test func theCurrentRunIsPlayedAtTheLevelFromBeforeIt() {
         let levels = fold([(1, pass()), (2, pass(at: 1)), (2, pass(at: 1))], current: 2)
-        #expect(levels.level(of: eShape) == FadeLevel(1))
-        #expect(levels.levelAfterRun(of: eShape) == FadeLevel(2))
+        #expect(levels.level(of: seven) == FadeLevel(1))
+        #expect(levels.levelAfterRun(of: seven) == FadeLevel(2))
     }
 
     @Test func runsCountInTheOrderTheyEnded() {
         // A session (run 1) paused for a run of free practice (2), which ends first: the session's pass from before it,
         // at the level then, no longer counts, and its pass after it, at the level reached, does.
         let log = [(run: 1, pass: pass()), (2, pass()), (1, pass(at: 1, clean: false))]
-        #expect(fold(log).level(of: eShape) == .first)
+        #expect(fold(log).level(of: seven) == .first)
         let going = fold(log, current: 1)
-        #expect(going.level(of: eShape) == FadeLevel(1))
-        #expect(going.levelAfterRun(of: eShape) == .first)
+        #expect(going.level(of: seven) == FadeLevel(1))
+        #expect(going.levelAfterRun(of: seven) == .first)
     }
 }

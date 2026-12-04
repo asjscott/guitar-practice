@@ -351,7 +351,7 @@ enum Snapshots {
         let scales = DrillViewModel()
         scales.kind = .upAndDown
         scales.options.key = .major(.a)
-        scales.options.position = Position.ID(system: .caged, number: CAGEDShape.d.number)
+        scales.options.position = Position.ID(number: 2)
         func run(_ rightNotes: Int = 0, then: () -> Void = {}) {
             scales.stop()
             // As it was before any pass moved it.
@@ -448,7 +448,7 @@ enum Snapshots {
         scales.stop()
         try await save("pass-none", DrillView(model: scales)) {
             scales.capo = 12
-            scales.options.position = Position.ID(system: .caged, number: CAGEDShape.d.number)
+            scales.options.position = Position.ID(number: 2)
         }
         scales.stop()
         try await save("pass-summary", DrillView(model: scales), settle: .milliseconds(1500)) {
@@ -471,7 +471,7 @@ enum Snapshots {
         model.kind = .fromADegree
         model.options.key = .minor(.a)
         model.options.scaleKind = .blues
-        model.options.position = Position.ID(system: .caged, number: CAGEDShape.g.number)
+        model.options.position = Position.ID(number: 1)
         try await save("pass-from-a-degree-idle", DrillView(model: model))
         try await save("pass-from-a-degree", DrillView(model: model)) {
             model.start(seed: 1)
@@ -480,7 +480,7 @@ enum Snapshots {
         model.stop()
     }
 
-    /// Nearest voicing, then Stay in position and Target top note Shown and Hidden: I–V–vi–IV in G, E shape, at
+    /// Nearest voicing, then Stay in position and Target top note Shown and Hidden: I–V–vi–IV in G, Position 7, at
     /// 70 BPM, played along the drawn path.
     private static func saveProgressions() async throws {
         func model(_ kind: DrillKind = .nearestVoicing) -> DrillViewModel {
@@ -489,7 +489,7 @@ enum Snapshots {
             model.kind = kind
             model.progressionKey = .major(.g)
             model.progression = Progression.named("I–V–vi–IV")!
-            model.options.position = Position.ID(system: .caged, number: CAGEDShape.e.number)
+            model.options.position = Position.ID(number: 7)
             return model
         }
         let idle = model()
@@ -554,7 +554,7 @@ enum Snapshots {
         }
     }
 
-    /// Chords in position and Free time: I–V–vi–IV in G, E shape.
+    /// Chords in position and Free time: I–V–vi–IV in G, Position 7.
     private static func saveChordsInPositionAndFreeTime() async throws {
         func model(_ kind: DrillKind) -> DrillViewModel {
             let model = DrillViewModel()
@@ -562,7 +562,7 @@ enum Snapshots {
             model.kind = kind
             model.progressionKey = .major(.g)
             model.progression = Progression.named("I–V–vi–IV")!
-            model.options.position = Position.ID(system: .caged, number: CAGEDShape.e.number)
+            model.options.position = Position.ID(number: 7)
             return model
         }
         try await save("chords-in-position-idle", DrillView(model: model(.chordsInPosition)))
@@ -687,16 +687,16 @@ enum Snapshots {
         strings.stop()
     }
 
-    /// Scale circle from E major's C shape, in layout C: idle; a pass mid-fade at level 1 (three notes in, seven seconds
-    /// into a fade of about fifteen); the key change to B, shown whole with its first note ringed; G major's E shape
+    /// Scale circle from E major Position 3, in layout C: idle; a pass mid-fade at level 1 (three notes in, seven seconds
+    /// into a fade of about fifteen); the key change to A, shown whole with its first note ringed; G major Position 7
     /// at the nut, played 12 frets up; and the last level, only the roots.
     private static func saveScaleCircle() async throws {
-        func circle(_ key: Key = .major(.e), _ shape: CAGEDShape = .c, level: FadeLevel? = nil) -> DrillViewModel {
+        func circle(_ key: Key = .major(.e), _ number: Int = 3, level: FadeLevel? = nil) -> DrillViewModel {
             let model = DrillViewModel()
             model.kind = .scaleCircle
             model.options.key = key
             model.options.scaleKind = key.scale.kind
-            model.options.position = Position.ID(system: .caged, number: shape.number)
+            model.options.position = Position.ID(number: number)
             model.options.pass.fadeLevel = level
             model.keepOptionsForSnapshot()
             return model
@@ -716,7 +716,7 @@ enum Snapshots {
             change.playCircleForSnapshot(first)
         }
         change.stop()
-        let nut = circle(.major(.g), .e)
+        let nut = circle(.major(.g), 7)
         try await save("scale-circle-nut", DrillView(model: nut)) { nut.start(seed: 1) }
         nut.stop()
         // At the last level only the roots, without the first note ringed.
@@ -759,9 +759,9 @@ enum Snapshots {
         func save(_ name: String, _ diagram: FretboardDiagram) async throws {
             try await Self.save("neck-\(name)", FretboardView(diagram: diagram).padding(24), size: CGSize(width: 1100, height: 400))
         }
-        func zoomed(_ tonic: NoteName, _ shape: CAGEDShape, octave: Int = 0, capo: Int = 0) -> FretboardDiagram {
+        func zoomed(_ tonic: NoteName, _ number: Int, octave: Int = 0, capo: Int = 0) -> FretboardDiagram {
             let fretboard = Fretboard(tuning: .standard, capo: capo), key = Key.major(tonic)
-            let id = Position.ID(system: .caged, number: shape.number, octave: octave)
+            let id = Position.ID(number: number, octave: octave)
             guard let position = Theme(key: key, position: id).position(on: fretboard) else {
                 preconditionFailure("No such position")
             }
@@ -770,7 +770,7 @@ enum Snapshots {
             return diagram
         }
         func stage(isFaint: Bool, rootsOnly: Bool = false) -> FretboardDiagram {
-            var diagram = zoomed(.a, .d)
+            var diagram = zoomed(.a, 2)
             var lastPlayed = diagram.markers.remove(at: 7)
             lastPlayed.isLastPlayed = true
             if rootsOnly { diagram.markers.removeAll { $0.role != .root } }
@@ -779,12 +779,12 @@ enum Snapshots {
             return diagram
         }
         try await save("whole", FretboardDiagram(stringNames: names, highlightedStrings: [3]))
-        try await save("nut", zoomed(.c, .c))
+        try await save("nut", zoomed(.c, 3))
         // The nut shows, without the open strings.
         try await save("first-fret", FretboardDiagram(stringNames: names, fretWindow: 1...8))
-        try await save("last-fret", zoomed(.c, .e, octave: 1))
-        try await save("capo", zoomed(.d, .c, capo: 2))
-        try await save("capo-inside", zoomed(.c, .e, capo: 6))
+        try await save("last-fret", zoomed(.c, 7, octave: 1))
+        try await save("capo", zoomed(.d, 3, capo: 2))
+        try await save("capo-inside", zoomed(.c, 7, capo: 6))
         try await save("shown", stage(isFaint: false))
         try await save("faded", stage(isFaint: true))
         try await save("hidden", stage(isFaint: true, rootsOnly: true))
@@ -803,8 +803,20 @@ enum Snapshots {
             let date = base + Double(offset) * 86_400
             let day = Calendar.dayNumber(of: date)
             guard SessionPlanner.noteDrill(day: day, hasSound: true, hearFindItUnlocked: false) == noteDrill else { continue }
-            let theme = AttemptLog.inMemory().theme(on: date, fretboard: fretboard, system: InstrumentSettings.defaultPositionSystem)
+            let theme = AttemptLog.inMemory().theme(on: date, fretboard: fretboard)
             if theme.progression != nil, theme.stringSet != nil { return date }
+        }
+        return base
+    }
+
+    /// A day whose theme, picked afresh, is in `key`.
+    private static func themeDay(_ key: Key) -> Date {
+        let base = Date(timeIntervalSince1970: 1_790_000_000)
+        let fretboard = Fretboard(tuning: .standard)
+        for offset in 0..<400 {
+            let date = base + Double(offset) * 86_400
+            let theme = AttemptLog.inMemory().theme(on: date, fretboard: fretboard)
+            if theme.key == key { return date }
         }
         return base
     }
@@ -816,12 +828,12 @@ enum Snapshots {
         }
     }
 
-    /// Layout C's rail at setup, for G major's E shape on D-G-B with I–V–vi–IV.
+    /// Layout C's rail at setup, for G major Position 7 on D-G-B with I–V–vi–IV.
     private static let routineSteps = steps(
         [.noteCircle, .notePlayIt, .scaleCircle, .upAndDown, .triadCircle, .chordsInPosition, .stayInPosition, .freeTime],
-        details: ["Every G, then every D, … frets 0–12", "Today’s note drill · 2:00", "G major, E shape, round all 12 keys",
-                  "G major, E shape, to the clicks · 1:00", "Every inversion on D-G-B, round all 12 keys",
-                  "I–V–vi–IV in the E shape, no backing", "I–V–vi–IV over the backing, rock, 70 BPM",
+        details: ["Every G, then every C, … frets 0–12", "Today’s note drill · 2:00", "G major, Position 7, round all 12 keys",
+                  "G major, Position 7, to the clicks · 1:00", "Every inversion on D-G-B, round all 12 keys",
+                  "I–V–vi–IV in Position 7, no backing", "I–V–vi–IV over the backing, rock, 70 BPM",
                   "The backing loops; play what you like"])
 
     private static func saveSession() async throws {
@@ -832,18 +844,18 @@ enum Snapshots {
         for (name, problem) in problems {
             try await save("session-setup-no-\(name)", SessionSetupView(
                 naturalsOnly: .constant(false), range: .constant(.wholeNeck),
-                theme: SessionTheme(Theme(key: .minor(.dSharp), position: Position.ID(system: .threeNotesPerString, number: 2), stringSet: .gBE),
+                theme: SessionTheme(Theme(key: .minor(.dSharp), position: Position.ID(number: 2), stringSet: .gBE),
                                     on: Fretboard(tuning: .standard)),
                 reroll: nil, steps: routineSteps, problem: problem, start: {}))
         }
         // A neck that the theme has no position on.
         try await save("session-setup-no-position", SessionSetupView(
             naturalsOnly: .constant(false), range: .constant(.wholeNeck),
-            theme: SessionTheme(Theme(key: .major(.c), position: Position.ID(system: .caged, number: CAGEDShape.d.number), stringSet: .eAD),
+            theme: SessionTheme(Theme(key: .major(.c), position: Position.ID(number: 2), stringSet: .eAD),
                                 on: Fretboard(tuning: .standard, capo: 12)),
             reroll: {}, steps: routineSteps, problem: nil, start: {}))
         // The theme's progression, and what setup says about its backing.
-        let progressionTheme = Theme(key: .major(.g), position: Position.ID(system: .caged, number: CAGEDShape.e.number),
+        let progressionTheme = Theme(key: .major(.g), position: Position.ID(number: 7),
                                      stringSet: .dGB, progression: Progression.named("I–V–vi–IV"))
         try await save("session-setup-routine", SessionSetupView(
             naturalsOnly: .constant(true), range: .constant(.first12),
@@ -864,11 +876,14 @@ enum Snapshots {
             theme: SessionTheme(noProgression, on: Fretboard(tuning: .standard)),
             reroll: nil, steps: steps(routineSteps.map(\.kind), details: routineSteps.map(\.detail), leftOut: [5, 6, 7]),
             problem: nil,
-            notices: ["Progressions are left out: no progression in G major has every chord in the E shape."],
+            notices: ["Progressions are left out: no progression in G major has every chord in Position 7."],
             start: {}))
 
         let session = SessionViewModel()
         try await save("session-setup", SessionView(model: session))
+        // The rail's circles from E major go round in 4ths: E, A, D.
+        let eMajor = SessionViewModel()
+        try await save("session-setup-e-major", SessionView(model: eMajor)) { eMajor.showTheme(on: themeDay(.major(.e))) }
         try await save("session-setup-short", SessionView(model: session), size: CGSize(width: 1100, height: 480))
 
         let silent = AppSoundOutput(isInert: true, problem: "There’s no sound output device.")

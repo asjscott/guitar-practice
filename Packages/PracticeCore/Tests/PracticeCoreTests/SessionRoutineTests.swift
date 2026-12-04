@@ -2,8 +2,8 @@ import Testing
 import TheoryCore
 import PracticeCore
 
-/// G major in the E shape, on D-G-B, with I–V–vi–IV at 60 BPM: a time through is 16 s after a 4 s count-in.
-private let gTheme = Theme(key: .major(.g), position: .init(system: .caged, number: CAGEDShape.e.number), stringSet: .dGB,
+/// G major in Position 7, on D-G-B, with I–V–vi–IV at 60 BPM: a time through is 16 s after a 4 s count-in.
+private let gTheme = Theme(key: .major(.g), position: .init(number: 7), stringSet: .dGB,
                            progression: Progression.named("I–V–vi–IV")!)
 
 private func themed(_ theme: Theme = gTheme, tuning: Tuning = .standard) -> DrillSetup {
@@ -98,7 +98,7 @@ struct SessionRoutineTests {
         theme.progression = nil
         let routine = routine(themed(theme), hasSound: false)
         #expect(routine.noSoundNotice == "No sound: chimes flash.")
-        #expect(routine.notices == ["Progressions are left out: no progression in G major has every chord in the E shape."])
+        #expect(routine.notices == ["Progressions are left out: no progression in G major has every chord in Position 7."])
     }
 
     @Test func withoutAProgressionStepsSixToEightAreLeftOut() {
@@ -106,7 +106,7 @@ struct SessionRoutineTests {
         theme.progression = nil
         let routine = routine(themed(theme))
         #expect(routine.blocks.map(\.isLeftOut) == [false, false, false, false, false, true, true, true])
-        #expect(routine.notices == ["Progressions are left out: no progression in G major has every chord in the E shape."])
+        #expect(routine.notices == ["Progressions are left out: no progression in G major has every chord in Position 7."])
     }
 
     @Test func plannedLengthsAndExtend() {
@@ -224,7 +224,7 @@ struct SessionRoutineTests {
     }
 
     @Test func inMinorStepFourLeavesTheBluesScaleOut() throws {
-        let em = Theme(key: .minor(.e), position: .init(system: .caged, number: CAGEDShape.e.number), stringSet: .dGB)
+        let em = Theme(key: .minor(.e), position: .init(number: 2), stringSet: .dGB)
         let player = playing(step: 4, routine(themed(em)))
         let drill = try #require(player.drill)
         #expect(drill.setup.passPositions.map(\.scale.kind) == [.naturalMinor, .minorPentatonic])

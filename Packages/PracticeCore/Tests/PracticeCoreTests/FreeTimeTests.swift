@@ -2,7 +2,7 @@ import Testing
 import PracticeCore
 import TheoryCore
 
-/// I–V–vi–IV in G, in the E shape, at 60 BPM, as in `ProgressionRun`: the count-in is 0–4 s, then G 4–8, D 8–12,
+/// I–V–vi–IV in G, in Position 7, at 60 BPM, as in `ProgressionRun`: the count-in is 0–4 s, then G 4–8, D 8–12,
 /// Em 12–16 and C 16–20.
 @Suite("Free time")
 struct FreeTimeTests {
@@ -43,7 +43,7 @@ struct FreeTimeTests {
         run.tick(9)
         let display = try #require(run.drill.display)
         #expect(display.headline == "D")
-        #expect(display.subline == "I–V–vi–IV in G · E shape")
+        #expect(display.subline == "I–V–vi–IV in G · Position 7")
         #expect(Set(display.backdrop.map(\.location)) == Set(run.position.locations))
         #expect(display.backdrop.allSatisfy { $0.isFaint })
         let d = try #require(run.fretboard.voicings(of: run.chords[1], in: run.position).first { $0.stringSet == .dGB })

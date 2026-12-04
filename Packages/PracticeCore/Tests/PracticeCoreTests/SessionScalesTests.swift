@@ -2,11 +2,11 @@ import Testing
 import TheoryCore
 import PracticeCore
 
-private func themed(_ key: Key = .minor(.a), _ system: Position.System = .caged, number: Int = CAGEDShape.g.number,
+private func themed(_ key: Key = .minor(.a), number: Int = 1,
                     on fretboard: Fretboard = Fretboard(tuning: .standard)) -> DrillSetup {
     var setup = DrillSetup(fretboard: fretboard, seed: 1)
     setup.options.pass.holdsTempo = true
-    setup.follow(Theme(key: key, position: .init(system: system, number: number)))
+    setup.follow(Theme(key: key, position: .init(number: number)))
     return setup
 }
 
@@ -69,20 +69,25 @@ struct SessionScaleRotationTests {
                 == ["A natural minor", "A minor pentatonic", "A blues", "A natural minor", "A minor pentatonic"])
     }
 
+    /// A natural minor Position 1 is at frets 5–9; A minor pentatonic and blues Position 1 at 5–8.
     @Test func inTheThemesPosition() {
         let positions = themed().passPositions
-        #expect(positions.map(\.id) == Array(repeating: .init(system: .caged, number: CAGEDShape.g.number), count: 3))
+        #expect(positions.map(\.id) == Array(repeating: .init(number: 1), count: 3))
+        #expect(positions.map(\.frets.lowerBound) == [5, 5, 5])
     }
 
-    @Test func with3NPSTheSmallerScalesUseTheNearestCAGEDShape() {
-        let setup = themed(.minor(.a), .threeNotesPerString, number: 1)
-        let positions = setup.passPositions
-        #expect(positions.map(\.system) == [.threeNotesPerString, .caged, .caged])
-        let low = positions[0].frets.lowerBound
-        for position in positions.dropFirst() {
-            let nearest = setup.fretboard.cagedPositions(of: position.scale).map { abs($0.frets.lowerBound - low) }.min()
-            #expect(abs(position.frets.lowerBound - low) == nearest)
-        }
+    /// Seven positions and five can't share numbers: the pentatonic and blues take the position with the nearest lowest
+    /// fret. From A natural minor Position 3 (frets 8–12), Position 2 (from fret 7) and Position 3 (from fret 9) are
+    /// as near: the lower.
+    @Test func theFiveNoteScalesTakeThePositionWithTheNearestLowestFret() {
+        let positions = themed(number: 3).passPositions
+        #expect(positions.map(\.scale.kind) == [.naturalMinor, .minorPentatonic, .blues])
+        #expect(positions.map(\.number) == [3, 2, 2])
+        #expect(positions.map(\.frets.lowerBound) == [8, 7, 7])
+        // From Position 6 (frets 1–5): Position 4 (from fret 0) and Position 5 (from fret 2) are as near: the lower.
+        let six = themed(number: 6).passPositions
+        #expect(six.map(\.number) == [6, 4, 4])
+        #expect(six.map(\.frets.lowerBound) == [1, 0, 0])
     }
 
     @Test func freePracticeKeepsToTheScaleChosen() {
@@ -106,7 +111,7 @@ struct SessionScaleRotationTests {
 
     @Test func theHeaderNamesTheScale() {
         #expect(playing().display?.headline == "A natural minor · up and down")
-        #expect(playing([.fromADegree]).display?.subline == "A natural minor · G shape")
+        #expect(playing([.fromADegree]).display?.subline == "A natural minor · Position 1")
     }
 
     @Test func resumeAndRKeepTheScaleAndSGoesOn() {
@@ -125,7 +130,7 @@ struct SessionScaleRotationTests {
     }
 
     @Test func naturalsAndTheFretRangeChangeNothing() {
-        var setup = themed(.major(.a), number: CAGEDShape.c.number)
+        var setup = themed(.major(.a), number: 3)
         let whole = setup.passPositions
         setup.options.notes = .naturals
         setup.options.frets = 0...1
@@ -135,7 +140,7 @@ struct SessionScaleRotationTests {
     }
 
     @Test func noPositionOnTheNeckSaysSo() {
-        let setup = themed(.major(.c), number: CAGEDShape.d.number, on: Fretboard(tuning: .standard, capo: 12))
+        let setup = themed(.major(.c), number: 2, on: Fretboard(tuning: .standard, capo: 12))
         #expect(DrillKind.upAndDown.makeDrill(setup).nothingToPromptReason != nil)
         #expect(DrillKind.fromADegree.makeDrill(setup).nothingToPromptReason != nil)
     }

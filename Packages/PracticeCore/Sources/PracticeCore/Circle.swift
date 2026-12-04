@@ -1,6 +1,6 @@
 import TheoryCore
 
-/// One circle of fifths in a circle drill, finished or not: its time and wrong notes, to set against the best.
+/// One circle of fourths in a circle drill, finished or not: its time and wrong notes, to set against the best.
 public struct CircleResult: Hashable, Sendable {
     /// The prompts' response times added up: the circle's time, but for pauses and skipped prompts.
     public let time: Duration
@@ -147,7 +147,7 @@ public struct CircleProgress: Hashable, Sendable {
     public let result: CircleResult?
     /// The best before this run.
     public let best: CircleResult?
-    /// What the next key is played in, where it says more than the key: "G shape · down". Nil at the last key.
+    /// What the next key is played in, where it says more than the key: "Position 5 · down". Nil at the last key.
     public var nextDetail: String?
 
     public init(keys: [Key], place: Int, wrongNotes: Int, skips: Int, elapsed: Duration, runningSince: Duration?,

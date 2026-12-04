@@ -6,7 +6,7 @@ import TheoryCore
 /// Skip (S) and Stop (Esc), plus Repeat (R) where the drill has one; the neck card with the target string lit; under
 /// it the target card with its countdown ring, a feedback line and a strip of recent attempts; a status bar with
 /// running stats and the input meter; a summary sheet on Stop. A listening screen: audio input runs while it is
-/// open. Leaving it pauses the run, as do sleep and losing the input. Follows the tuning, capo, position system,
+/// open. Leaving it pauses the run, as do sleep and losing the input. Follows the tuning, capo,
 /// time signature and emphasis in Settings. A progression drill starts from the day’s theme.
 struct DrillView: View {
     @Bindable var model: DrillViewModel
@@ -16,7 +16,6 @@ struct DrillView: View {
     @Environment(AttemptLog.self) private var log
     @Environment(Metronome.self) private var metronome
     @Environment(BackingPlayer.self) private var backingPlayer
-    @AppStorage(InstrumentSettings.Key.positionSystem) private var positionSystem = InstrumentSettings.defaultPositionSystem
     private let meters = StoredMeters()
 
     var body: some View {
@@ -54,8 +53,7 @@ struct DrillView: View {
             model.tuning = tuning
             model.capo = capo
         }
-        .onChange(of: positionSystem, initial: true) { model.positionSystem = positionSystem }
-        .task(id: model.kind) { model.startFromDaysTheme(system: positionSystem) }
+        .task(id: model.kind) { model.startFromDaysTheme() }
         .onChange(of: meters.meter, initial: true) { model.passSettings.meter = meters.meter }
         .onChange(of: model.isRunning) {
             if !model.isRunning, !model.snapshot.attempts.isEmpty { showSummary = true }
@@ -454,7 +452,7 @@ private struct DrillRunSummary: View {
                 list("Slowest", stats.slowest(3))
                 if !model.sweeps.isEmpty { lines("Sweeps", model.sweeps.suffix(6).map(\.summaryLine)) }
                 if let circle = model.circle {
-                    lines("Circle of fifths", [circle.summaryText + " · " + circle.comparison(with: model.circleBest)])
+                    lines("Circle of 4ths", [circle.summaryText + " · " + circle.comparison(with: model.circleBest)])
                 }
             }
         }

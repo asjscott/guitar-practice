@@ -2,7 +2,7 @@ import Testing
 import PracticeCore
 import TheoryCore
 
-/// I–V–vi–IV in G, G major's E shape (frets 2–5), at 60 BPM: a beat a second, a bar four. The count-in is 0–4 s, then
+/// I–V–vi–IV in G, G major Position 7 (frets 2–5), at 60 BPM: a beat a second, a bar four. The count-in is 0–4 s, then
 /// G 4–8, D 8–12, Em 12–16 and C 16–20; the second time through starts at 20.
 private struct Run {
     let fretboard = Fretboard(tuning: .standard)
@@ -14,7 +14,7 @@ private struct Run {
         var options = DrillOptions()
         options.key = .major(.g)
         options.progression = Progression.named("I–V–vi–IV")
-        options.position = Position.ID(system: .caged, number: CAGEDShape.e.number)
+        options.position = Position.ID(number: 7)
         options.backing = BackingSettings(tempo: 60)
         options.triadFade = override
         var setup = DrillSetup(fretboard: Fretboard(tuning: tuning), options: options, seed: 1)
@@ -49,7 +49,7 @@ private struct Run {
     var chordFacts: [ChordFacts] { drill.attempts.compactMap(\.chord) }
 }
 
-/// G D B on string 4 fret 5, string 3 fret 4, string 2 fret 3: the middle of the E shape.
+/// G D B on string 4 fret 5, string 3 fret 4, string 2 fret 3: the middle of Position 7.
 private let gOnDGB = [55, 59, 62]
 
 @Suite("Nearest voicing: scoring")
@@ -381,7 +381,7 @@ struct NearestVoicingDisplayTests {
         let dadgad = Fretboard(tuning: TuningPreset.dadgad.tuning)
         var found: String?
         search: for key in Key.appMajorKeys + Key.appMinorKeys {
-            for position in dadgad.cagedPositions(of: key.scale) {
+            for position in dadgad.positions(of: key.scale) {
                 for progression in Progression.library(key.mode) where !dadgad.fits(progression, in: key, position: position) {
                     var options = DrillOptions()
                     (options.key, options.progression, options.position) = (key, progression, position.id)

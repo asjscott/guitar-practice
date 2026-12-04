@@ -2,7 +2,7 @@ import Testing
 import PracticeCore
 import TheoryCore
 
-/// I–V–vi–IV in G, G major's E shape (frets 2–5), at 60 BPM: the count-in is 0–4 s, then G 4–8, D 8–12, Em 12–16 and
+/// I–V–vi–IV in G, G major Position 7 (frets 2–5), at 60 BPM: the count-in is 0–4 s, then G 4–8, D 8–12, Em 12–16 and
 /// C 16–20; each time through is 16 s. The chords' voicings in the position, up the neck, as frets low to high:
 /// G [4 3 3] [5 4 3] [5 5 4]; D [2 3 2] [4 2 3] [5 4 2] [5 5 4]; Em [3 2 2] [4 5 3] [5 4 5]; C [3 3 2] [5 5 3] [5 5 5].
 struct ProgressionRun {
@@ -16,7 +16,7 @@ struct ProgressionRun {
         var options = DrillOptions()
         options.key = key
         options.progression = progression
-        options.position = Position.ID(system: .caged, number: CAGEDShape.e.number)
+        options.position = Position.ID(number: 7)
         options.backing = BackingSettings(tempo: 60)
         options.triadFade = override
         options.stringSets = stringSets

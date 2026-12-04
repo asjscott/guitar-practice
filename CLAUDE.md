@@ -57,7 +57,7 @@ Use the terms in `GLOSSARY.md`. Phase 0 decisions are recorded there and in `doc
 - Capo 0–12, adds semitones to every string. Fret numbers are counted from the nut; frets below the capo are unplayable.
 - Frets 0–22. A fretboard location = `(string, fret)` — don't call it a "position" (that word means a scale position, see glossary).
 - Scales: major, natural minor, major/minor pentatonic, blues.
-- Positions: CAGED shapes (5, generated for any tuning; named C A G E D only in standard-interval tunings, else Position 1–5) and 3NPS patterns (7, seven-note scales only). Generation and placement rules: `docs/adr/0001-caged-shapes-generated-for-any-tuning.md`.
+- Positions: the course book's, generated for any tuning: 7 for major and natural minor, 5 for pentatonic and blues; Position *n* starts on the scale's *n*-th degree on string 6, from the scale's own tonic, named "Position *n*" in every tuning. Generation and placement rules: `docs/adr/0008-the-books-positions-generated-for-any-tuning.md`, which supersedes 0001 (CAGED shapes and 3NPS patterns).
 - Passes: `Fretboard.passOrder`, by pitch, each pitch once.
 - Triads: major, minor (later diminished, augmented); root, 1st, 2nd inversion; string sets of three adjacent strings; a triad voicing spans at most 4 frets.
 - Everything must work in any tuning. Tests: exact expected answers in standard tuning; invariants (notes in scale, notes per string, span ≤ 4, within capo–22) in Drop D, DADGAD, Open G and with a capo.

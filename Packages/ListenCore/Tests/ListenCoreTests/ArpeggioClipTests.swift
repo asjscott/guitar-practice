@@ -13,7 +13,7 @@ struct ArpeggioClipTests {
         var testDescription: String { name }
     }
 
-    // G, D, Em and C in G major, CAGED E shape.
+    // G, D, Em and C in G major, Position 7 (frets 2–5).
     static let topSet: [[Int]] = [[59, 62, 67], [57, 62, 66], [59, 64, 67], [60, 64, 67]]       // strings 3–1
     static let middleSet: [[Int]] = [[55, 59, 62], [54, 57, 62], [55, 59, 64], [55, 60, 64]]    // strings 4–2
     // Em, C, D and Em: G has no voicing on strings 6–4 in this position.

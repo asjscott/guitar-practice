@@ -5,10 +5,10 @@ import PracticeCore
 private let fretboard = Fretboard(tuning: .standard)
 private let progression = Progression.named("I–V–vi–IV")!
 
-/// I–V–vi–IV in G, in G major's E shape, at 60 BPM.
+/// I–V–vi–IV in G, in G major Position 7, at 60 BPM.
 private func themed() -> DrillSetup {
     var setup = DrillSetup(fretboard: fretboard, seed: 1)
-    setup.follow(Theme(key: .major(.g), position: .init(system: .caged, number: CAGEDShape.e.number), stringSet: .dGB,
+    setup.follow(Theme(key: .major(.g), position: .init(number: 7), stringSet: .dGB,
                        progression: progression))
     setup.options.backing = BackingSettings(tempo: 60)
     return setup
@@ -35,7 +35,7 @@ extension SessionPlayer {
     /// Each chord's first voicing in the position, a note a beat from the chord's first beat, for the times through from
     /// `start` s.
     fileprivate mutating func playCleanly(from start: Double, timesThrough: Int) {
-        let position = Theme(key: .major(.g), position: .init(system: .caged, number: CAGEDShape.e.number))
+        let position = Theme(key: .major(.g), position: .init(number: 7))
             .position(on: fretboard)!
         var previous: TriadVoicing?
         for place in 0..<(4 * timesThrough) {

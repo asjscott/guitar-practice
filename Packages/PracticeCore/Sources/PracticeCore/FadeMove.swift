@@ -18,10 +18,10 @@ public struct FadeMove: Hashable, Sendable {
         self.to = to
     }
 
-    /// "A shape, major: 1 → 3", "Root position on D-G-B, major: 2 → 3".
+    /// "Position 4, major: 1 → 3", "Root position on D-G-B, major: 2 → 3".
     public var text: String {
         let name = switch subject {
-        case .pass(let subject): "\(subject.position.name(in: subject.tuning)), \(subject.scaleKind.name)"
+        case .pass(let subject): "\(subject.position.name), \(subject.scaleKind.name)"
         case .voicing(let shape): "\(shape.inversion.name) on \(shape.stringSet.name), \(shape.quality.rawValue)"
         }
         return "\(name): \(from.number) → \(to.number)"
@@ -29,7 +29,7 @@ public struct FadeMove: Hashable, Sendable {
 }
 
 extension FadeLevels {
-    /// What moved since `before`, each counting its run: positions first, up the shapes (or patterns) then by scale kind; then triad voicings,
+    /// What moved since `before`, each counting its run: positions first, by number then scale kind; then triad voicings,
     /// by string set, then quality, then inversion.
     public func moves(since before: FadeLevels) -> [FadeMove] {
         let passMoves = passes.subjects.union(before.passes.subjects)
@@ -56,7 +56,7 @@ extension FadeMove {
 
 extension FadeLevels.Subject {
     fileprivate var order: [Int] {
-        [Position.System.allCases.firstIndex(of: position.system) ?? 0, position.number,
+        [position.number,
          Scale.Kind.allCases.firstIndex(of: scaleKind) ?? 0] + tuning.openPitches.map(\.midi)
     }
 }

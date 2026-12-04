@@ -7,7 +7,7 @@ private func result(_ times: [Double], tempo: Int = 60, wrongAt: Int? = nil, tim
                     hinted: Bool = false, size: Int? = nil) -> PassResult {
     let location = FretboardLocation(string: 0, fret: 5)
     let prompt = NotePrompt(name: Key.minor(.a).tonic, string: 0, target: location)
-    let facts = PassFacts(scale: Scale(.minorPentatonic, tonic: .a), position: .init(system: .caged, number: 5),
+    let facts = PassFacts(scale: Scale(.minorPentatonic, tonic: .a), position: .init(number: 1),
                           startDegree: .init(1), tempo: tempo, signature: .fourFour, fadeLevel: .first,
                           hinted: hinted, clickOffset: nil)
     return PassResult.passes(in: times.enumerated().map { index, time in
@@ -102,7 +102,7 @@ struct EvennessTests {
     @Test func aHintLeavesIt() { #expect(result([0, 1, 1], hinted: true).evenness == s(0)) }
 }
 
-/// A minor pentatonic, G shape.
+/// A minor pentatonic, Position 1.
 private let up = [45, 48, 50, 52, 55, 57, 60, 62, 64, 67, 69, 72]
 private let pass = up + up.dropLast().reversed()
 
@@ -112,7 +112,7 @@ struct DrillTempoTests {
         var options = DrillOptions()
         options.key = .minor(.a)
         options.scaleKind = .minorPentatonic
-        options.position = Position.ID(system: .caged, number: CAGEDShape.g.number)
+        options.position = Position.ID(number: 1)
         change(&options.pass)
         var drill = DrillKind.upAndDown.makeDrill(DrillSetup(fretboard: Fretboard(tuning: .standard), options: options, seed: 1))
         drill.handle(.start(at: s(0)))

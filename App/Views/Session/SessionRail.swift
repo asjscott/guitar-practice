@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Layout C's rail (prototype/phase4b-screens): the routine's eight steps down the left side of the Session screen, each
 /// done, current or to come, or left out, with a line under it: at setup what it does today, while current where it
-/// has got to ("F♯ · 3 of 12"), once done how it went.
+/// has got to ("D · 3 of 12"), once done how it went.
 struct SessionRail: View {
     /// "Today", "Session · 18:20".
     let title: String

@@ -32,7 +32,7 @@ private func finishSweep(_ drill: inout any Drill) -> [FretboardLocation] {
 
 /// Standard tuning, frets 0–12.
 private let everyE = [at(0, 0), at(0, 12), at(1, 7), at(2, 2), at(3, 9), at(4, 5), at(5, 0), at(5, 12)]
-private let everyB = [at(0, 7), at(1, 2), at(2, 9), at(3, 4), at(4, 0), at(4, 12), at(5, 7)]
+private let everyA = [at(0, 5), at(1, 0), at(1, 12), at(2, 7), at(3, 2), at(4, 10), at(5, 5)]
 
 @Suite("Note circle: prompts")
 struct NoteCirclePromptTests {
@@ -47,7 +47,7 @@ struct NoteCirclePromptTests {
     @Test func eachKeysTonicFromString6LowestFretFirstThenTheNextKey() {
         var drill = circle(from: .major(.e))
         #expect(finishSweep(&drill) == everyE)
-        #expect(finishSweep(&drill) == everyB)
+        #expect(finishSweep(&drill) == everyA)
     }
 
     @Test func twelveSweepsRoundTheCircleSpelledAsTheAppsKeys() {
@@ -57,7 +57,7 @@ struct NoteCirclePromptTests {
             names.append(drill.prompt?.noteName ?? "–")
             finishSweep(&drill)
         }
-        #expect(names == ["E", "B", "F♯", "D♭", "A♭", "E♭", "B♭", "F", "C", "G", "D", "A"])
+        #expect(names == ["E", "A", "D", "G", "C", "F", "B♭", "E♭", "A♭", "D♭", "F♯", "B"])
     }
 
     @Test func aMinorKeyWalksTheMinorKeys() {
@@ -67,7 +67,7 @@ struct NoteCirclePromptTests {
             keys.append(drill.display?.circle?.key.shortName ?? "–")
             finishSweep(&drill)
         }
-        #expect(keys == ["C♯m", "G♯m", "D♯m", "B♭m"])
+        #expect(keys == ["C♯m", "F♯m", "Bm", "Em"])
     }
 
     @Test func withoutAKeyItStartsFromTheOptionsKey() {
@@ -80,7 +80,7 @@ struct NoteCirclePromptTests {
 
     @Test func aThemeStartsItAtTheThemesKey() {
         var setup = DrillSetup(fretboard: Fretboard(tuning: .standard), seed: 1)
-        setup.follow(Theme(key: .major(.a), position: .init(system: .caged, number: 1)))
+        setup.follow(Theme(key: .major(.a), position: .init(number: 1)))
         var drill = DrillKind.noteCircle.makeDrill(setup)
         drill.handle(.start(at: s(0)))
         #expect(drill.prompt?.noteName == "A")
@@ -99,7 +99,7 @@ struct NoteCirclePromptTests {
     func everySweepHasEveryInstanceOnceInRange(preset: TuningPreset, capo: Int) {
         let fretboard = Fretboard(tuning: preset.tuning, capo: capo)
         var drill = circle(from: .major(.d), on: fretboard)
-        for key in Key.major(.d).circleOfFifths {
+        for key in Key.major(.d).circleOfFourths {
             let expected = fretboard.locations(of: key.tonic.pitchClass)
                 .filter { (capo...capo + 12).contains($0.fret) }
                 .sorted { ($0.string, $0.fret) < ($1.string, $1.fret) }
@@ -149,8 +149,8 @@ struct NoteCircleAnswerTests {
         finishSweep(&drill)
         finishSweep(&drill)
         let attempts = drill.attempts
-        #expect(attempts.count == everyE.count + everyB.count)
-        #expect(attempts.map(\.location) == everyE + everyB)
+        #expect(attempts.count == everyE.count + everyA.count)
+        #expect(attempts.map(\.location) == everyE + everyA)
         #expect(attempts.prefix(8).allSatisfy { $0.group?.number == 0 && $0.group?.size == 8 })
         #expect(attempts.dropFirst(8).allSatisfy { $0.group?.number == 1 && $0.group?.size == 7 })
         #expect(attempts.prefix(8).map(\.group?.place) == Array(0..<8))
@@ -179,9 +179,9 @@ struct NoteCircleTimeTests {
         drill.handle(.played(Pitch(40), onset: s(1), at: s(1.1)))
         #expect(try #require(drill.display?.circle).time(at: s(1.5)) == s(1.5))
         finishSweep(&drill)
-        // The B sweep's first location times from the E sweep's last onset: the pause between sweeps counts.
+        // The A sweep's first location times from the E sweep's last onset: the pause between sweeps counts.
         let clock = try #require(drill.display?.circle)
-        #expect(clock.key.shortName == "B")
+        #expect(clock.key.shortName == "A")
         #expect(clock.place == 1)
         #expect(drill.promptStart == s(8))
         #expect(clock.time(at: s(9)) == s(9))
@@ -199,12 +199,12 @@ struct NoteCircleTimeTests {
         var drill = circle(from: .major(.e))
         var circle = try #require(drill.display?.circle)
         #expect(circle.key == .major(.e))
-        #expect(circle.next == .major(.b))
+        #expect(circle.next == .major(.a))
         #expect(circle.place == 0)
         #expect(circle.count == 12)
         for _ in 0..<11 { finishSweep(&drill) }
         circle = try #require(drill.display?.circle)
-        #expect(circle.key == .major(.a))
+        #expect(circle.key == .major(.b))
         #expect(circle.place == 11)
         #expect(circle.next == nil)
     }

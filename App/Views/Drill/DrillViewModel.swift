@@ -28,16 +28,6 @@ final class DrillViewModel: MetronomePanelOwner {
         didSet { if capo != oldValue { stop() } }
     }
 
-    /// The position system in Settings, for scale drills. Changing it stops a run of one.
-    var positionSystem: Position.System {
-        get { options.positionSystem }
-        set {
-            guard newValue != options.positionSystem else { return }
-            if kind.hasPasses { stop() }
-            options.positionSystem = newValue
-        }
-    }
-
     /// The drill to practise. The view locks it during a run.
     var kind = DrillKind.all[0] {
         didSet {
@@ -117,18 +107,17 @@ final class DrillViewModel: MetronomePanelOwner {
     /// Free practice of a progression drill starts from the day's theme: its key, progression and position, once a
     /// day, from when a progression drill is first chosen or shown; changes after that are kept until the next day.
     /// Not during a run. Picks and saves the day's theme if need be, as the session screen does.
-    func startFromDaysTheme(system: Position.System, on date: Date = .now) {
+    func startFromDaysTheme(on date: Date = .now) {
         let day = Calendar.practiceDay(of: date)
         // Circle drills too: they start from its key.
         guard kind.module == .progressions || kind.goesRoundTheCircle, !isRunning, themeDay != day, let log else { return }
         themeDay = day
-        let theme = log.theme(on: date, fretboard: fretboard, system: system)
+        let theme = log.theme(on: date, fretboard: fretboard)
         options.key = theme.key
         options.position = theme.position
         if kind.module == .scales {
             // The Scale circle plays the theme's own scale.
             options.scaleKind = theme.key.scale.kind
-            options.positionSystem = theme.position.system
         }
         if let themed = theme.progression { progression = themed }
         // For the Triad circle, which climbs on the theme's string set, whichever themed drill was chosen first.
@@ -540,7 +529,7 @@ final class DrillViewModel: MetronomePanelOwner {
     /// The run's sweeps, in All instances.
     var sweeps: [SweepResult] { kind.goesRoundTheCircle ? [] : drill.sweeps }
 
-    /// The run's circle of fifths so far, in circle drills; nil before an attempt.
+    /// The run's circle of fourths so far, in circle drills; nil before an attempt.
     var circle: CircleResult? { kind.goesRoundTheCircle ? CircleResult(attempts: snapshot.attempts) : nil }
 
     /// The circle's best before the run, in circle drills.

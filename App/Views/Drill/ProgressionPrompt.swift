@@ -261,7 +261,7 @@ struct ProgressionOptions: View {
     }
 
     private var positions: [Position] {
-        model.fretboard.positions(of: model.options.key.scale, system: model.options.positionSystem)
+        model.fretboard.positions(of: model.options.key.scale)
     }
 
     private var position: Binding<Position.ID?> {

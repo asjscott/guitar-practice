@@ -11,15 +11,15 @@ private func picker(seed: UInt64 = 1, rerolls: Int = 0, history: [PastTheme] = [
     ThemePicker(day: "2026-09-30", seed: seed, rerolls: rerolls, history: history)
 }
 
-private func caged(_ number: Int) -> Position.ID { Position.ID(system: .caged, number: number) }
+private func id(_ number: Int) -> Position.ID { Position.ID(number: number) }
 
 private func past(_ day: String, _ set: StringSet?) -> PastTheme {
-    PastTheme(day: day, theme: Theme(key: .major(.c), position: caged(1), stringSet: set))
+    PastTheme(day: day, theme: Theme(key: .major(.c), position: id(1), stringSet: set))
 }
 
 /// The sets of many seeds.
 private func sets(_ history: [PastTheme] = []) -> Set<StringSet?> {
-    Set((UInt64(0)..<60).map { picker(seed: $0, history: history).theme(on: standard, system: .caged).stringSet })
+    Set((UInt64(0)..<60).map { picker(seed: $0, history: history).theme(on: standard).stringSet })
 }
 
 @Suite("Theme's string set")
@@ -27,7 +27,7 @@ struct ThemeStringSetTests {
     @Test(arguments: [TuningPreset.standard, .dropD, .dadgad, .openG])
     func everySetComesUp(preset: TuningPreset) {
         let picked = (UInt64(0)..<40).map {
-            picker(seed: $0).theme(on: Fretboard(tuning: preset.tuning), system: .caged).stringSet
+            picker(seed: $0).theme(on: Fretboard(tuning: preset.tuning)).stringSet
         }
         #expect(Set(picked) == [.eAD, .aDG, .dGB, .gBE])
     }
@@ -36,7 +36,7 @@ struct ThemeStringSetTests {
     func noSetHasMoreOfTheKeysChords(preset: TuningPreset, capo: Int) throws {
         let fretboard = Fretboard(tuning: preset.tuning, capo: capo)
         for seed in UInt64(0)..<20 {
-            let theme = picker(seed: seed).theme(on: fretboard, system: .caged)
+            let theme = picker(seed: seed).theme(on: fretboard)
             let count = fretboard.chordCount(of: theme.key, on: try #require(theme.stringSet))
             for set in StringSet.allCases { #expect(fretboard.chordCount(of: theme.key, on: set) <= count) }
         }
@@ -52,16 +52,16 @@ struct ThemeStringSetTests {
     @Test func unlessItIsTheOnlyChoice() {
         // Only E-A-D has strings close enough.
         let one = Fretboard(tuning: Tuning([40, 45, 50, 24, 72, 24].map(Pitch.init)))
-        let theme = picker(history: [past("2026-09-03", .eAD)]).theme(on: one, system: .caged)
+        let theme = picker(history: [past("2026-09-03", .eAD)]).theme(on: one)
         #expect(theme.stringSet == .eAD)
     }
 
     @Test func aRerollChangesIt() {
         for fretboard in [standard, dropDCapo12] {
             for seed in UInt64(0)..<5 {
-                var theme = picker(seed: seed).theme(on: fretboard, system: .caged)
+                var theme = picker(seed: seed).theme(on: fretboard)
                 for rerolls in 1..<24 {
-                    let next = picker(seed: seed, rerolls: rerolls).theme(on: fretboard, system: .caged, replacing: theme)
+                    let next = picker(seed: seed, rerolls: rerolls).theme(on: fretboard, replacing: theme)
                     #expect(next.stringSet != theme.stringSet)
                     theme = next
                 }
@@ -70,28 +70,28 @@ struct ThemeStringSetTests {
     }
 
     @Test func aThemeWithoutOneGetsOneAndKeepsTheRest() {
-        let old = Theme(key: .major(.f), position: caged(3))
-        let new = picker().keepingKey(of: old, on: standard, system: .caged)
+        let old = Theme(key: .major(.f), position: id(3))
+        let new = picker().keepingKey(of: old, on: standard)
         #expect(new.stringSet != nil)
         #expect(Theme(key: new.key, position: new.position) == old)
-        #expect(picker().keepingKey(of: old, on: standard, system: .caged) == new)
+        #expect(picker().keepingKey(of: old, on: standard) == new)
     }
 
     @Test func aDisqualifiedOneIsPickedAgainWithTheKeyKept() {
         // On E-A-D, Drop D with the capo at 12 has no G major but all of F major's chords.
         for seed in UInt64(0)..<10 {
-            let theme = Theme(key: .major(.c), position: caged(3), stringSet: .eAD)
-            let kept = picker(seed: seed).keepingKey(of: theme, on: dropDCapo12, system: .caged)
+            let theme = Theme(key: .major(.c), position: id(3), stringSet: .eAD)
+            let kept = picker(seed: seed).keepingKey(of: theme, on: dropDCapo12)
             #expect(kept.key == .major(.c))
             #expect(kept.stringSet != .eAD && kept.stringSet != nil)
-            let still = Theme(key: .major(.f), position: caged(3), stringSet: .eAD)
-            #expect(picker(seed: seed).keepingKey(of: still, on: dropDCapo12, system: .caged).stringSet == .eAD)
+            let still = Theme(key: .major(.f), position: id(3), stringSet: .eAD)
+            #expect(picker(seed: seed).keepingKey(of: still, on: dropDCapo12).stringSet == .eAD)
         }
     }
 
     @Test func noneWhereNoChordHasAVoicing() {
-        #expect(picker().theme(on: wild, system: .caged).stringSet == nil)
-        let theme = Theme(key: .major(.c), position: caged(3), stringSet: .eAD)
-        #expect(picker().keepingKey(of: theme, on: wild, system: .caged).stringSet == nil)
+        #expect(picker().theme(on: wild).stringSet == nil)
+        let theme = Theme(key: .major(.c), position: id(3), stringSet: .eAD)
+        #expect(picker().keepingKey(of: theme, on: wild).stringSet == nil)
     }
 }

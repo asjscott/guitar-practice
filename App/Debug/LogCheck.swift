@@ -9,7 +9,8 @@ import TheoryCore
 ///
 /// `GP_LOG_CHECK_STEP=write` runs drills against a new store there; `read`, in a second process, prints what it
 /// holds. `writeV1`, `writeV2` and `writeV3` instead make a store with an older schema, and `readAll` prints all that one holds
-/// as the current one. It never opens the player's own log, and shows no window.
+/// as the current one. `writeOldPositions` logs passes and themes with Phase 4b's CAGED and 3NPS positions, and
+/// `readOldPositions` prints them as the book's. It never opens the player's own log, and shows no window.
 @MainActor
 enum LogCheck {
     private static let environment = ProcessInfo.processInfo.environment
@@ -35,6 +36,10 @@ enum LogCheck {
                     try read(log)
                 } else if step == "readAll" {
                     try readAll(log)
+                } else if step == "writeOldPositions" {
+                    writeOldPositions(log)
+                } else if step == "readOldPositions" {
+                    readOldPositions(log)
                 } else {
                     try checkSessions()
                     try checkThemes()
@@ -90,7 +95,7 @@ enum LogCheck {
         drill.stop()
 
         // A session is saved with its first attempt, and one with none isn't.
-        let theme = Theme(key: .major(.bFlat), position: Position.ID(system: .caged, number: 3), stringSet: .eAD)
+        let theme = Theme(key: .major(.bFlat), position: Position.ID(number: 3), stringSet: .eAD)
         let session = newSession()
         session.theme = theme
         session.themeProgression = "I–V–vi–IV"
@@ -122,7 +127,7 @@ enum LogCheck {
         }
 
         // Passes and triads.
-        let pass = PassFacts(scale: Scale(.blues, tonic: .a), position: Position.ID(system: .caged, number: 4, octave: 1),
+        let pass = PassFacts(scale: Scale(.blues, tonic: .a), position: Position.ID(number: 4, octave: 1),
                              startDegree: Scale.Degree(5, -1), tempo: 72, signature: TimeSignature(beats: 7, unit: 8) ?? .fourFour, fadeLevel: FadeLevel(2),
                              hinted: true, clickOffset: .milliseconds(-125), inputDelay: .microseconds(12500))
         let triad = TriadFacts(triad: Triad(.minor, root: .bFlat), inversion: .second, stringSet: .dGB)
@@ -148,7 +153,7 @@ enum LogCheck {
             (chord.groupSize, chord.groupPlace) = (4, place + 2)
             (chord.progression, chord.keyTonic, chord.keyMode, chord.numeral) = ("I–V–vi–IV", 7, "major", "vi")
             (chord.chordRootName, chord.chordRoot, chord.chordQuality) = ("E", 4, "minor")
-            (chord.positionSystem, chord.positionNumber, chord.positionOctave) = ("caged", 4, 0)
+            (chord.positionSystem, chord.positionNumber, chord.positionOctave) = (SavedPosition.system, 4, 0)
             (chord.playedVoicing, chord.acceptedVoicings) = (played, accepted)
             (chord.backingStyle, chord.tempo, chord.beatsPerBar, chord.beatUnit) = ("rock", 70, 4, 4)
             (chord.fadeLevel, chord.hinted) = (FadeLevel.last.number, place == 1)
@@ -162,6 +167,7 @@ enum LogCheck {
         var progressionSetup = DrillSetup(fretboard: Fretboard(tuning: .standard), seed: 1)
         progressionSetup.options.key = .major(.g)
         progressionSetup.options.progression = Progression.named("I–V–vi–IV")
+        progressionSetup.options.position = Position.ID(number: 7)
         progressionSetup.options.backing = BackingSettings(tempo: 60)
         var chords = DrillKind.nearestVoicing.makeDrill(progressionSetup)
         let chordRun = log.run()
@@ -373,7 +379,7 @@ enum LogCheck {
         drill.kind = .scaleCircle
         drill.keepOptionsForSnapshot()
         drill.options.key = .major(.e)
-        drill.options.position = Position.ID(system: .caged, number: CAGEDShape.c.number)
+        drill.options.position = Position.ID(number: 3)
         drill.log = log
         drill.start(seed: 1)
         drill.playCircleForSnapshot()
@@ -387,7 +393,7 @@ enum LogCheck {
         try require(log.circles(of: .scaleCircle).map(\.isClean) == [true], "the circle")
         let levels = log.fadeLevels(in: drill.setup.scaleCirclePositions.map(\.id), on: [])
         let theme = FadeLevels.Subject(tuning: drill.fretboard.tuning, scaleKind: .major,
-                                       position: Position.ID(system: .caged, number: CAGEDShape.c.number))
+                                       position: Position.ID(number: 3))
         try require(levels.level(of: theme) > .first, "fade levels")
     }
 
@@ -526,8 +532,8 @@ enum LogCheck {
         try require(log.speedLevels().level(of: .fretNameIt) == FadeLevel(2), "the next run")
     }
 
-    /// A day's theme through rerolls, a discarded session, a relaunch, a session past midnight, another position
-    /// system and the next day. In memory.
+    /// A day's theme through rerolls, a discarded session, a relaunch, a session past midnight and the next day. In
+    /// memory.
     private static func checkThemes() throws {
         func require(_ condition: Bool, _ what: String) throws {
             if !condition { throw LogCheckError.theme(what) }
@@ -560,13 +566,6 @@ enum LogCheck {
         session = launch()
         session.showTheme(on: evening)
         try require(session.theme == rerolled && session.canReroll, "a reroll survives a relaunch")
-        session.positionSystem = .threeNotesPerString
-        session.showTheme(on: evening)
-        try require(session.theme?.key == rerolled?.key && session.theme?.theme.position.system == .threeNotesPerString,
-                    "another position system")
-        session.positionSystem = .caged
-        session.showTheme(on: evening)
-        try require(session.theme == rerolled, "back to the first position system")
 
         // Saved before themes had a string set.
         let record = try themes().first
@@ -577,7 +576,7 @@ enum LogCheck {
         try require(given?.theme.stringSet != nil && record?.theme == given?.theme, "a theme without a string set gets one")
         // With the capo at 12 in Drop D, E-A-D has no voicing of C major's G.
         let before = record?.theme
-        record?.theme = Theme(key: .major(.c), position: Position.ID(system: .caged, number: 3), stringSet: .eAD)
+        record?.theme = Theme(key: .major(.c), position: Position.ID(number: 3), stringSet: .eAD)
         session.tuning = TuningPreset.dropD.tuning
         session.capo = 12
         session.showTheme(on: evening)
@@ -824,17 +823,72 @@ enum LogCheck {
         return "facts [\(set.joined(separator: ", "))]"
     }
 
+    /// Passes and themes as Phase 4b logged them, with CAGED shapes (1–5: E D C A G) and 3NPS patterns: each run one
+    /// clean one-note pass, played at the level the subject had reached, so each run takes it one level up.
+    private static func writeOldPositions(_ log: AttemptLog) {
+        var seconds = 0.0
+        func run(_ kind: Scale.Kind, _ system: String, _ number: Int, octave: Int = 0, levels: Range<Int>) {
+            for level in levels {
+                seconds += 1
+                let pass = LoggedAttempt(date: Date(timeIntervalSinceReferenceDate: seconds),
+                                         sourceRaw: AttemptSource.freePractice.rawValue, drill: DrillKind.upAndDown.id,
+                                         tuning: Tuning.standard.openPitches.map(\.midi), capo: 0, targetName: "A",
+                                         targetPitchClass: 9, targetString: 0, targetFret: 5, targetPitch: 45,
+                                         outcomeRaw: Attempt.Outcome.answered.rawValue, firstRight: true,
+                                         responseSeconds: nil, wrongAnswers: [], groupID: UUID(), blockIndex: nil)
+                (pass.groupSize, pass.groupPlace, pass.runID) = (1, 0, UUID())
+                (pass.scaleKind, pass.scaleTonic) = (kind.rawValue, 9)
+                (pass.positionSystem, pass.positionNumber, pass.positionOctave) = (system, number, octave)
+                (pass.fadeLevel, pass.hinted) = (level, false)
+                log.context.insert(pass)
+            }
+        }
+        run(.minorPentatonic, "caged", 5, octave: 1, levels: 0..<2)  // G shape → Position 1
+        run(.major, "caged", 1, levels: 0..<3)                         // E shape → Position 7
+        run(.major, "caged", 2, levels: 0..<2)                         // D shape: no position has it
+        run(.major, "threeNotesPerString", 1, levels: 0..<2)          // 3NPS: none carries over
+        run(.major, "threeNotesPerString", 7, levels: 3..<4)          // were it Position 7, it would take it to 4
+        for (day, mode, system, number) in [("2026-11-28", "major", "caged", 3), ("2026-11-29", "minor", "caged", 4),
+                                            ("2026-11-30", "minor", "threeNotesPerString", 2)] {
+            log.context.insert(DayTheme(day: day, rerolls: 0, tonic: 7, mode: mode, positionSystem: system,
+                                        positionNumber: number, positionOctave: 1))
+        }
+        log.save()
+    }
+
+    private static func readOldPositions(_ log: AttemptLog) {
+        let subjects: [(Scale.Kind, Int)] = [(.minorPentatonic, 1), (.major, 7), (.major, 1), (.major, 2)]
+        let levels = log.fadeLevels(in: subjects.map { Position.ID(number: $0.1) }, on: [])
+        for (kind, number) in subjects {
+            let subject = FadeLevels.Subject(tuning: .standard, scaleKind: kind, position: Position.ID(number: number))
+            print("fade \(kind) Position \(number) \(levels.level(of: subject))")
+        }
+        let records = (try? log.context.fetch(FetchDescriptor<DayTheme>(sortBy: [SortDescriptor(\.day)]))) ?? []
+        for record in records {
+            let saved = switch record.saved {
+            case .theme(let theme): "\(theme.key) \(theme.position.name) octave \(theme.position.octave)"
+            case .noPosition(let theme): "\(theme.key) no position"
+            case nil: "unusable"
+            }
+            print("theme \(record.day) \(record.positionSystem) \(record.positionNumber) → \(saved)")
+        }
+        // The day of the theme with no position: the key is kept and a position picked.
+        let day = DateComponents(calendar: .current, year: 2026, month: 11, day: 30, hour: 12).date ?? .now
+        let theme = log.theme(on: day, fretboard: Fretboard(tuning: .standard))
+        print("shown on 2026-11-30: \(theme.key), a position \(theme.position(on: Fretboard(tuning: .standard)) != nil)")
+    }
+
     /// "2:2/3:0/4:0": the string and fret of each note, low to high.
     private static func text(_ voicing: VoicingRecord) -> String {
         voicing.notes.map { "\($0.string):\($0.fret)" }.joined(separator: "/")
     }
 
     private static func read(_ log: AttemptLog) throws {
-        let eShape = FadeLevels.Subject(tuning: .standard, scaleKind: .major, position: Position.ID(system: .caged, number: 1))
-        let levels = log.fadeLevels(in: [eShape.position], on: [.dGB])
-        var dropD = eShape
+        let one = FadeLevels.Subject(tuning: .standard, scaleKind: .major, position: Position.ID(number: 1))
+        let levels = log.fadeLevels(in: [one.position], on: [.dGB])
+        var dropD = one
         dropD.tuning = TuningPreset.dropD.tuning
-        print("fade \(levels.level(of: eShape)), in Drop D \(levels.level(of: dropD))")
+        print("fade \(levels.level(of: one)), in Drop D \(levels.level(of: dropD))")
         let shapes = Triad.Quality.allCases.flatMap { quality in
             Triad.Inversion.allCases.map {
                 FadeLevels.VoicingShape(tuning: .standard, quality: quality, inversion: $0, stringSet: .dGB)

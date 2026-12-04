@@ -55,7 +55,7 @@ public struct FadeLevels: Hashable, Sendable {
         }
 
         fileprivate var lowest: Subject {
-            Subject(tuning: tuning, scaleKind: scaleKind, position: Position.ID(system: position.system, number: position.number))
+            Subject(tuning: tuning, scaleKind: scaleKind, position: Position.ID(number: position.number))
         }
     }
 

@@ -2,14 +2,14 @@ import Testing
 import PracticeCore
 import TheoryCore
 
-/// A chord the position has no voicing of (F♯ in G major's E shape), or a top note none of its voicings has: the rules
+/// A chord the position has no voicing of (F♯ in G major Position 7), or a top note none of its voicings has: the rules
 /// expect nothing rather than crash.
 @Suite("Progression rules with nothing to accept")
 struct NothingToAcceptTests {
     let fretboard = Fretboard(tuning: .standard)
 
     func eShape() throws -> Position {
-        try #require(fretboard.cagedPositions(of: Key.major(.g).scale).first { $0.cagedShape == .e && $0.octave == 0 })
+        try #require(fretboard.positions(of: Key.major(.g).scale).first { $0.number == 7 && $0.octave == 0 })
     }
 
     func turn(_ triad: Triad, in position: Position, topNote: Pitch? = nil) -> ChordTurn {

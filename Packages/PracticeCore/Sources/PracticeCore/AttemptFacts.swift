@@ -10,7 +10,7 @@ public struct AttemptGroup: Hashable, Sendable {
     public let size: Int?
     public let place: Int?
 
-    /// Which of the run's circles of fifths the group is in (`CircleResult`); nil outside one. The log gives each
+    /// Which of the run's circles of fourths the group is in (`CircleResult`); nil outside one. The log gives each
     /// circle an id.
     public let circle: Int?
 

@@ -78,16 +78,11 @@ extension DrillSetup {
     public var scale: Scale { Scale(options.scaleKind, in: chosenKey) }
 
     /// The positions of the chosen scale, up the neck.
-    public var positions: [Position] { fretboard.positions(of: scale, system: options.positionSystem) }
+    public var positions: [Position] { fretboard.positions(of: scale) }
 
-    /// The chosen position, or its lowest placement. Where the scale has no positions of the chosen one's system, the
-    /// first. Nil when that doesn't fit the neck.
-    public var position: Position? {
-        let id = options.position, positions = positions
-        return positions.first { $0.id == id }
-            ?? positions.first { $0.system == id.system && $0.number == id.number && $0.octave == 0 }
-            ?? positions.first { $0.system != id.system && $0.number == 1 && $0.octave == 0 }
-    }
+    /// The chosen position, or its lowest placement; where the scale has no position of that number (Position 6 of a
+    /// pentatonic scale), the nearest. Nil when it doesn't fit the neck.
+    public var position: Position? { fretboard.position(options.position, of: scale) }
 
     /// The positions passes take turns through, a pass each: the chosen one, or with a theme, one for each scale of its
     /// mode, in or near its position. Empty when there are none on the neck.

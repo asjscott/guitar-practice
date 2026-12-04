@@ -47,7 +47,7 @@ final class ExplorerViewModel {
     var tonic: PitchClass = Key.major(.c).tonic.pitchClass
     var display: Display = .scale
     var scaleKind: Scale.Kind = .major
-    /// The position picker's choice (see ExplorerViewModel+Position.swift); opens on the E shape.
+    /// The position picker's choice (see ExplorerViewModel+Position.swift); opens on Position 1.
     var positionChoice: PositionChoice = .initial
 
     /// Triad mode (see ExplorerViewModel+Triad.swift).
@@ -81,8 +81,6 @@ final class ExplorerViewModel {
     /// Set from the persisted Settings (see `ContentView`).
     var tuning: Tuning = .standard
     var capo: Int = 0
-    /// CAGED or 3NPS; pentatonic and blues always get CAGED shapes (TheoryCore decides).
-    var positionSystem: Position.System = .caged
 
     var fretboard: Fretboard { Fretboard(tuning: tuning, capo: capo) }
 

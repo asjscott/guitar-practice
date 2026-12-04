@@ -10,7 +10,7 @@ import TheoryCore
 /// the right. With no progress (idle or paused), the resting view in place of the key.
 struct CircleHeader<Resting: View>: View {
     let progress: CircleProgress?
-    /// Beside the key: "every one, frets 0–12", "C shape · up ↑".
+    /// Beside the key: "every one, frets 0–12", "Position 3 · up ↑".
     let detail: String
     /// Now on the drill clock.
     let now: Duration

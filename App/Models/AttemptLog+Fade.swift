@@ -14,10 +14,13 @@ extension AttemptLog {
     private func passNotes(in positions: [Position.ID]) -> [(run: UUID?, group: UUID, note: FadeLevels.Note)] {
         guard !positions.isEmpty else { return [] }
         // Only these positions' notes, since fetching every pass ever logged would hold up the start of a run.
-        let systems = positions.map(\.system.rawValue), numbers = positions.map(\.number)
+        // And the CAGED shapes logged before Phase 4c that became them in some scale: which, for the attempt's scale,
+        // is sorted out when it is read (see `SavedPosition`). 3NPS patterns don't carry over.
+        let book = SavedPosition.system, numbers = positions.map(\.number)
+        let caged = SavedPosition.caged, shapes = SavedPosition.cagedShapes(becoming: numbers)
         let inPasses = #Predicate<LoggedAttempt> { attempt in
-            (attempt.positionSystem.flatMap { systems.contains($0) } ?? false)
-                && (attempt.positionNumber.flatMap { numbers.contains($0) } ?? false)
+            (attempt.positionSystem == book && (attempt.positionNumber.flatMap { numbers.contains($0) } ?? false))
+                || (attempt.positionSystem == caged && (attempt.positionNumber.flatMap { shapes.contains($0) } ?? false))
         }
         let notes = FetchDescriptor<LoggedAttempt>(predicate: inPasses, sortBy: [SortDescriptor(\.date)])
         let attempts = (try? context.fetch(notes)) ?? []
@@ -50,12 +53,13 @@ extension FadeLevels.Note {
     /// Nil unless the attempt was in a pass and saved its level: one logged at the old fade stages, before levels, is
     /// left out (the player chose a fresh start over carrying stages over), as is one whose saved facts are unusable.
     fileprivate init?(_ attempt: LoggedAttempt) {
-        guard let kind = attempt.scaleKind.flatMap(Scale.Kind.init), let number = attempt.positionNumber,
-              let system = attempt.positionSystem.flatMap(Position.System.init),
+        guard let kind = attempt.scaleKind.flatMap(Scale.Kind.init),
+              let position = SavedPosition.id(system: attempt.positionSystem, number: attempt.positionNumber, octave: 0,
+                                              of: kind),
               let size = attempt.groupSize, let place = attempt.groupPlace, let outcome = attempt.outcome,
               let level = attempt.fadeLevel, !attempt.tuning.isEmpty else { return nil }
         let subject = FadeLevels.Subject(tuning: Tuning(attempt.tuning.map { Pitch($0) }), scaleKind: kind,
-                                         position: Position.ID(system: system, number: number))
+                                         position: position)
         self.init(subject: subject, level: FadeLevel(level), hinted: attempt.hinted ?? false, size: size, place: place,
                   outcome: outcome, firstRight: attempt.firstRight)
     }
