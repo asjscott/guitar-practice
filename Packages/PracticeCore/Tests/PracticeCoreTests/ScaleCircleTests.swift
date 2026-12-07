@@ -96,13 +96,24 @@ struct ScaleCirclePassTests {
         #expect(drill.display?.subline == "natural minor · Position 2 · up ↑")
     }
 
-    @Test func aThemeAtTheNutIsPlayedTwelveFretsUp() throws {
+    /// G major Position 6 starts on the open E: B♭ major's E♭ would be below the nut, so it is played twelve frets up.
+    @Test func aCircleThatWouldLeaveTheNeckIsPlayedTwelveFretsUp() throws {
+        let drill = circle {
+            $0.options.key = .major(.g)
+            $0.options.position = Position.ID(number: 6)
+        }
+        let target = try #require(drill.prompt?.target)
+        #expect(target.fret >= 12)
+    }
+
+    /// G major Position 7 starts on F♯ at fret 2, and the circle fits there.
+    @Test func aThemeNearTheNutStaysThereWhenTheCircleFits() throws {
         let drill = circle {
             $0.options.key = .major(.g)
             $0.options.position = Position.ID(number: 7)
         }
         let target = try #require(drill.prompt?.target)
-        #expect(target.fret >= 12)
+        #expect(target.fret == 2)
     }
 }
 

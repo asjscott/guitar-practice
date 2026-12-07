@@ -2,36 +2,32 @@ import Foundation
 
 extension Fretboard {
     /// The Scale circle's positions (spec #64): the theme's scale in the theme's position, then the same scale in
-    /// each next key round the circle of fourths, each in the position nearest where the last pass
-    /// ended. Passes take turns going up and down, the first going `direction`. Twelve, unless a key has no root in
-    /// range that a position holds, where it stops (the probe in #64 found none in any app key, position or tuning).
+    /// each next key round the circle of fourths, as the course book goes round. Twelve, unless no placement of the
+    /// theme's position lets the circle round, where it stops (none in any app key, position or tuning).
     ///
-    /// - **Range**: the theme's frets, for the whole circle. If they touch the capo fret or either of the two above it,
-    ///   the circle starts from the theme's octave-up copy and the range moves up 12 with it, unless that is off the neck.
-    ///   If the circle stops short from a theme high on the neck (a position in DADGAD or Open G at frets 17–22,
-    ///   where the next key's positions don't fit under the last fret), it starts from the octave-down copy instead.
-    /// - **Roots**: the next key's roots inside the range that some position holds.
-    /// - **Choice**: the root closest in pitch to the last pass's end note (its top going up, its bottom going down),
-    ///   then the lower fret.
-    /// - **Position**: of the positions holding that root, the one overlapping the range most, then the lower one.
+    /// - **Start**: each next key's position starts on the last one's string-6 note; where the next key hasn't got that
+    ///   note, on the nearest string-6 note it has, a tie going lower. In the major and natural minor scales that is
+    ///   always the same note or a fret lower, so the position numbers step by 4 (A major Position 1, D major 5, G
+    ///   major 2 …) and the circle drifts down at most two frets.
+    /// - **Placement**: from the theme. Where a start would leave the neck (below the capo, or a position past the last
+    ///   fret), the circle goes from the theme's octave-up copy instead, else its octave-down copy.
+    ///
+    /// The direction of the passes doesn't change the positions; it is taken so callers say which way the first goes.
     public func scaleCirclePositions(from theme: Position, going direction: PassDirection) -> [Position] {
-        let first = theme.frets.lowerBound <= capo + 2 ? octave(theme.octave + 1, of: theme) ?? theme : theme
-        let circle = scaleCircle(from: first, going: direction)
-        guard circle.count < 12, let lower = octave(theme.octave - 1, of: theme) else { return circle }
-        return scaleCircle(from: lower, going: direction)
+        let candidates = [theme.octave, theme.octave + 1, theme.octave - 1].compactMap { octave in
+            octave == theme.octave ? theme : self.octave(octave, of: theme)
+        }
+        let circles = candidates.map(scaleCircle(from:))
+        return circles.first { $0.count == 12 } ?? circles[0]
     }
 
-    /// The circle with `first`'s frets as the range.
-    private func scaleCircle(from first: Position, going direction: PassDirection) -> [Position] {
-        let range = first.frets
+    /// The circle from `first`, each next position starting nearest the last's start.
+    private func scaleCircle(from first: Position) -> [Position] {
         var circle = [first]
-        var direction = direction
         for key in first.scale.key.circleOfFourths.dropFirst() {
             guard let last = circle.last,
-                  let next = position(of: Scale(first.scale.kind, in: key), in: range,
-                                      after: last, going: direction) else { break }
+                  let next = position(of: Scale(first.scale.kind, in: key), startingNear: last.start) else { break }
             circle.append(next)
-            direction = direction.reversed
         }
         return circle
     }
@@ -43,24 +39,14 @@ extension Fretboard {
         }
     }
 
-    /// The next pass's position, after a pass through `last` going `direction`.
-    private func position(of scale: Scale, in range: ClosedRange<Int>, after last: Position,
-                          going direction: PassDirection) -> Position? {
-        let pitches = last.locations.map(pitch)
-        guard let end = direction == .up ? pitches.max() : pitches.min() else { return nil }
+    /// The position of `scale` starting on `start`'s note, else on the nearest note to it that one starts on, a tie going
+    /// lower. Nil if that position doesn't fit the neck there.
+    private func position(of scale: Scale, startingNear start: FretboardLocation) -> Position? {
+        let target = pitch(at: start)
         let positions = positions(of: scale)
-        let roots = locations(of: scale.tonic.pitchClass).filter { root in
-            range.contains(root.fret) && positions.contains { $0.locations.contains(root) }
-        }
-        func distance(_ root: FretboardLocation) -> (Int, Int) { (abs((pitch(at: root) - end).semitones), root.fret) }
-        guard let root = roots.min(by: { distance($0) < distance($1) }) else { return nil }
-        func overlap(_ position: Position) -> Int {
-            max(0, min(position.frets.upperBound, range.upperBound) - max(position.frets.lowerBound, range.lowerBound) + 1)
-        }
-        // They come up the neck: the first of equals is the lower.
-        return positions.filter { $0.locations.contains(root) }.reduce(nil) { best, position in
-            guard let best else { return position }
-            return overlap(position) > overlap(best) ? position : best
-        }
+        let starts = Set(positions.map { pitch(at: $0.start).pitchClass })
+        guard let nearest = [0, -1, 1, -2, 2, -3, 3].lazy.map({ target + Interval($0) })
+            .first(where: { starts.contains($0.pitchClass) }) else { return nil }
+        return positions.first { pitch(at: $0.start) == nearest }
     }
 }

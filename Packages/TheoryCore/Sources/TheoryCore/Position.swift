@@ -30,10 +30,15 @@ public struct Position: Hashable, Sendable, Identifiable {
     /// Every location in the position, string 6 first, then by fret.
     public let locations: [FretboardLocation]
 
+    /// Where it starts: the scale's *n*-th degree on string 6, for Position *n*.
+    public let start: FretboardLocation
+
+    /// `locations` begins with the start.
     init(id: ID, scale: Scale, locations: [FretboardLocation]) {
         precondition(!locations.isEmpty, "A position holds at least one location")
         self.id = id
         self.scale = scale
+        start = locations[0]
         self.locations = locations.sorted { ($0.string, $0.fret) < ($1.string, $1.fret) }
     }
 
