@@ -25,6 +25,7 @@ extension Fretboard {
             let relative = scale.kind.isSevenNote
                 ? (locations: undropped.sevenNoteWalk(scale.pitchClasses, from: number - 1), stretches: [])
                 : undropped.pentatonicWalk(pentatonic(of: scale), from: number - 1)
+            // The walk begins with the start on string 6, and placing and adding ♭5s keep it first.
             return placements(of: relative.locations.map(moved), choices: relative.stretches.map { $0.map(moved) })
                 .compactMap { scale.kind == .blues ? withFlatFifths($0, of: scale) : $0 }
                 .enumerated().map { octave, locations in

@@ -19,16 +19,16 @@ struct NearestPositionTests {
         #expect(fretboard.position(of: pentatonic, nearest: two)?.frets == 9...13)
     }
 
-    /// In DADGAD, C major Position 5's octave-up copy is at frets 17–22, where F♯ major has no position holding a root:
-    /// the circle starts from the octave-down copy instead.
-    @Test func aCircleThatStopsHighOnTheNeckStartsAnOctaveDown() throws {
+    /// In DADGAD, C major Position 5's octave-up copy is at frets 17–22. The circle's starts drift down, not up, so it
+    /// rounds there.
+    @Test func aCircleHighOnTheNeckStaysThere() throws {
         let dadgad = Fretboard(tuning: TuningPreset.dadgad.tuning)
         let positions = dadgad.positions(of: Scale(.major, tonic: .c))
         let high = try #require(positions.first { $0.number == 5 && $0.octave == 1 })
         #expect(high.frets == 17...22)
         let circle = dadgad.scaleCirclePositions(from: high, going: .up)
         #expect(circle.count == 12)
-        #expect(circle.first == positions.first { $0.number == 5 && $0.octave == 0 })
+        #expect(circle.first == high)
     }
 
     @Test func aTieGoesToTheLowerFret() {
